@@ -1,0 +1,9 @@
+{
+  "name": "SkyVortex",
+  "short_name": "SkyVortex",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10172a",
+  "theme_color": "#10172a",
+  "description": "A modern touch-friendly flying arcade game."
+}

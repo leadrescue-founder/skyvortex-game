@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172a">
+<meta name="description" content="A modern, touch-friendly arcade flying game.">
+<link rel="manifest" href="manifest.json">
+<title>SkyVortex</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172a;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:manipulation}
+body{display:grid;place-items:center}.wrap{position:relative;width:min(100vw,480px);height:min(100dvh,850px);overflow:hidden;background:#152544}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:22px 18px}
+.brand{font-size:12px;letter-spacing:3px;font-weight:800;color:#b8d8ff;text-shadow:0 2px 12px #0006}
+.score{margin-top:10px;font-size:48px;font-weight:900;line-height:1;text-shadow:0 4px 18px #001b3f}
+.panel{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-44%);padding:24px 20px;border:1px solid #ffffff35;border-radius:24px;background:#0b1730d9;backdrop-filter:blur(12px);text-align:center;box-shadow:0 18px 60px #00102c80;pointer-events:auto}
+.panel h1{font-size:27px;margin:0 0 8px}.panel p{color:#c4d5ef;margin:8px 0 18px;line-height:1.5}
+button{border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#8af7d2,#25c997);color:#082a2a;font-size:16px;font-weight:900;box-shadow:0 8px 24px #20c99755}
+button:active{transform:scale(.97)}.small{font-size:12px;color:#9fb6d9;margin-top:14px}
+.hidden{display:none}.bottom{position:absolute;bottom:18px;font-size:11px;color:#d3e5ff99;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<canvas id="game" aria-label="Flying bird game"></canvas>
+<div class="hud"><div class="brand">SKYVORTEX ARCADE</div><div class="score" id="score">0</div><div class="bottom">TAP TO FLY</div></div>
+<div class="panel" id="panel">
+<h1 id="heading">🐤 SkyVortex</h1>
+<p id="message">নিয়ন আকাশে উড়ে যাও!<br>স্ক্রিনে ট্যাপ করে পাখিকে ওপরে তোলো।</p>
+<button id="start">খেলা শুরু</button>
+<div class="small">পাইপ পার হলে +১ পয়েন্ট</div>
+</div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),panel=document.getElementById('panel'),heading=document.getElementById('heading'),message=document.getElementById('message'),startBtn=document.getElementById('start');
+let W=400,H=700,dpr=1, state='ready',score=0,best=Number(localStorage.getItem('neonBirdBest')||0),bird,pipes=[],stars=[],last=0,spawn=0,ground=0;
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ground=H-58;stars=Array.from({length:45},()=>({x:Math.random()*W,y:Math.random()*H*.72,r:Math.random()*1.7+.4,a:Math.random()*.6+.2}));}
+window.addEventListener('resize',resize);resize();
+function reset(){score=0;scoreEl.textContent='0';bird={x:W*.28,y:H*.44,vy:0,rot:0};pipes=[];spawn=0;state='playing';panel.classList.add('hidden');}
+function flap(){if(state==='ready'||state==='over'){reset();bird.vy=-H*.0065;return;}if(state==='playing')bird.vy=-H*.0065;}
+startBtn.addEventListener('click',flap);canvas.addEventListener('pointerdown',e=>{e.preventDefault();flap()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap();}});
+function addPipe(){const gap=Math.max(145,H*.235),top=100+Math.random()*(ground-190-gap);pipes.push({x:W+30,top,gap,passed:false});}
+function end(){state='over';if(score>best){best=score;localStorage.setItem('neonBirdBest',best)}heading.textContent='গেম ওভার!';message.innerHTML=`তোমার স্কোর <b>${score}</b><br>সেরা স্কোর: <b>${best}</b>`;startBtn.textContent='আবার খেলো';panel.classList.remove('hidden');}
+function draw(){ctx.clearRect(0,0,W,H);
+let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#172c58');g.addColorStop(.55,'#285b85');g.addColorStop(1,'#4a9b9a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+stars.forEach(s=>{ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ctx.fillStyle='#ffffff0b';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(W*(.1+i*.32),H*.25,45+i*9,0,Math.PI*2);ctx.fill()}
+pipes.forEach(p=>{let pw= W*.16;let grad=ctx.createLinearGradient(p.x,0,p.x+pw,0);grad.addColorStop(0,'#0c9d8b');grad.addColorStop(.5,'#53f0c2');grad.addColorStop(1,'#087d7c');ctx.fillStyle=grad;round(p.x,0,pw,p.top,10);round(p.x,p.top-17,pw,17,6);let by=p.top+p.gap;round(p.x,by,pw,ground-by,10);round(p.x,by,pw,17,6);});
+ctx.fillStyle='#143e51';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#4be0b2';ctx.fillRect(0,ground,W,5);ctx.fillStyle='#ffffff18';for(let x=0;x<W;x+=28)ctx.fillRect(x,ground+20,14,3);
+if(bird){ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.rot);ctx.shadowColor='#ffcc5c';ctx.shadowBlur=18;ctx.fillStyle='#ffd166';ctx.beginPath();ctx.ellipse(0,0,18,14,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#f4a62a';ctx.beginPath();ctx.ellipse(-5,5,9,5,-.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8,-5,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#14233d';ctx.beginPath();ctx.arc(10,-5,2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff855c';ctx.beginPath();ctx.moveTo(15,1);ctx.lineTo(25,4);ctx.lineTo(15,7);ctx.fill();ctx.restore();}
+}
+function round(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,Math.max(0,h),r);ctx.fill()}
+function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='playing'){bird.vy+=.34*dt;bird.y+=bird.vy*dt;bird.rot=Math.max(-.45,Math.min(.9,bird.vy*.07));spawn+=dt;if(spawn>92){addPipe();spawn=0}let speed=2.8*W/400;for(const p of pipes){p.x-=speed*dt;if(!p.passed&&p.x+W*.16<bird.x){p.passed=true;score++;scoreEl.textContent=score}let bx=bird.x,by=bird.y,rad=12;if(bx+rad>p.x&&bx-rad<p.x+W*.16&&(by-rad<p.top||by+rad>p.top+p.gap))end();}pipes=pipes.filter(p=>p.x>-W*.2);if(bird.y>ground-10||bird.y<0)end();}
+draw();requestAnimationFrame(tick)}requestAnimationFrame(tick);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
