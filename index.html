@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -27,9 +27,9 @@ button:active{transform:scale(.97)}.small{font-size:12px;color:#9fb6d9;margin-to
 <div class="hud"><div class="brand">SKYVORTEX ARCADE</div><div class="score" id="score">0</div><div class="bottom">TAP TO FLY</div></div>
 <div class="panel" id="panel">
 <h1 id="heading">🐤 SkyVortex</h1>
-<p id="message">নিয়ন আকাশে উড়ে যাও!<br>স্ক্রিনে ট্যাপ করে পাখিকে ওপরে তোলো।</p>
-<button id="start">খেলা শুরু</button>
-<div class="small">পাইপ পার হলে +১ পয়েন্ট</div>
+<p id="message">Fly through the neon sky!<br>Tap the screen to make the bird fly!</p>
+<button id="start">Start Game</button>
+<div class="small">Pass a pipe to earn +1 point</div>
 </div>
 </div>
 <script>
@@ -42,7 +42,7 @@ function reset(){score=0;scoreEl.textContent='0';bird={x:W*.28,y:H*.44,vy:0,rot:
 function flap(){if(state==='ready'||state==='over'){reset();bird.vy=-H*.0065;return;}if(state==='playing')bird.vy=-H*.0065;}
 startBtn.addEventListener('click',flap);canvas.addEventListener('pointerdown',e=>{e.preventDefault();flap()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap();}});
 function addPipe(){const gap=Math.max(145,H*.235),top=100+Math.random()*(ground-190-gap);pipes.push({x:W+30,top,gap,passed:false});}
-function end(){state='over';if(score>best){best=score;localStorage.setItem('neonBirdBest',best)}heading.textContent='গেম ওভার!';message.innerHTML=`তোমার স্কোর <b>${score}</b><br>সেরা স্কোর: <b>${best}</b>`;startBtn.textContent='আবার খেলো';panel.classList.remove('hidden');}
+function end(){state='over';if(score>best){best=score;localStorage.setItem('neonBirdBest',best)}heading.textContent='Game Over!';message.innerHTML=`Your Score: <b>${score}</b><br>Best Score: <b>${best}</b>`;startBtn.textContent='Play Again';panel.classList.remove('hidden');}
 function draw(){ctx.clearRect(0,0,W,H);
 let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#172c58');g.addColorStop(.55,'#285b85');g.addColorStop(1,'#4a9b9a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 stars.forEach(s=>{ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
