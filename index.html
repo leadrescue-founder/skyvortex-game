@@ -3,84 +3,86 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#020611">
-<title>SKYVORTEX 2.2 - ULTIMATE EDITION</title>
+<title>SKYVORTEX 2.3 - LEGENDARY EDITION</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#020611;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-button{border:1px solid #00e69a;background:#071a20;color:#00ffc0;padding:12px 18px;border-radius:12px;font-weight:bold;cursor:pointer;margin:5px}
+body{margin:0;background:#020611;color:white;font-family:Arial,sans-serif;overflow:hidden}
+button{background:#071e27;color:#00ffc0;border:1px solid #00ffc0;border-radius:12px;padding:12px 16px;font-weight:bold;margin:5px;cursor:pointer}
+button:disabled{opacity:.4}
 button:active{transform:scale(.96)}
-#game{display:block;width:100vw;height:100dvh;background:#020611;touch-action:none}
-#hud{position:absolute;top:12px;left:0;width:100%;display:flex;justify-content:space-around;pointer-events:none;font-weight:bold;text-shadow:0 0 10px #00ffc0}
-#hud span{background:#071a20cc;padding:9px 13px;border:1px solid #00e69a;border-radius:10px}
-.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#020611cc;padding:15px}
-.box{width:min(92vw,430px);max-height:85dvh;overflow:auto;text-align:center;background:linear-gradient(145deg,#081a29,#030912);border:1px solid #00e69a;border-radius:22px;padding:24px;box-shadow:0 0 30px #00e69a33}
-h1{color:#00ffc0;font-size:29px;text-shadow:0 0 15px #00e69a}
-h2{color:#00e6ff}
+canvas{width:100vw;height:100dvh;display:block;touch-action:none}
+.panel{position:absolute;inset:0;background:#020611eF;display:flex;align-items:center;justify-content:center;padding:12px}
+.box{width:min(94vw,450px);max-height:88dvh;overflow:auto;text-align:center;padding:22px;background:linear-gradient(145deg,#0a1c2c,#030913);border:1px solid #00ffc0;border-radius:22px;box-shadow:0 0 30px #00ffc033}
+h1{font-size:29px;color:#00ffc0;text-shadow:0 0 15px #00ffc0}
+h2{color:#00eaff}
 p{color:#a9c5d1}
-.menuButtons{display:flex;flex-wrap:wrap;justify-content:center}
+.menu{display:flex;flex-wrap:wrap;justify-content:center}
+.menu button{flex:1 1 42%;min-width:125px}
+.item{padding:12px;margin:9px 0;background:#071722;border:1px solid #175b61;border-radius:12px}
 .hidden{display:none!important}
-.item{padding:12px;margin:8px 0;border:1px solid #175b61;border-radius:12px;background:#06141d}
-.item button{margin-top:8px}
-#toast{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);background:#06352c;border:1px solid #00ffc0;padding:12px 18px;border-radius:12px;display:none;white-space:nowrap}
-#mobileHelp{position:absolute;bottom:12px;width:100%;text-align:center;color:#8aa8b7;font-size:12px;pointer-events:none}
+#hud{position:absolute;top:10px;left:0;width:100%;display:flex;justify-content:space-around;pointer-events:none}
+#hud span{padding:8px;background:#041b24dd;border:1px solid #00ffc0;border-radius:9px;font-size:13px}
+#help{position:absolute;bottom:10px;width:100%;text-align:center;color:#8baab9;font-size:12px;pointer-events:none}
+#toast{position:absolute;bottom:35px;left:50%;transform:translateX(-50%);background:#064434;border:1px solid #00ffc0;padding:12px;border-radius:12px;display:none;white-space:nowrap}
+input{max-width:100%;color:white}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-
 <div id="hud" class="hidden">
-<span> SCORE: <b id="score">0</b></span>
-<span> BEST: <b id="best">0</b></span>
-<span> GEMS: <b id="gems">0</b></span>
+<span>SCORE: <b id="score">0</b></span>
+<span>BEST: <b id="best">0</b></span>
+<span>GEMS: <b id="gems">0</b></span>
 </div>
-<div id="mobileHelp" class="hidden">TAP TO FLY • AVOID ENERGY GATES</div>
+<div id="help" class="hidden">TAP TO FLY • AVOID ENEMIES AND ENERGY GATES</div>
 
 <div id="menu" class="panel">
 <div class="box">
-<h1>SKYVORTEX 2.2</h1>
-<p>ULTIMATE EDITION</p>
-<p>Enter the neon galaxy. Beat your best score!</p>
-<div class="menuButtons">
-<button onclick="startGame()">PLAY</button>
-<button onclick="openPanel('skins')">SPACESHIPS</button>
-<button onclick="openPanel('backgrounds')">BACKGROUNDS</button>
-<button onclick="openPanel('rewards')">DAILY REWARDS</button>
-<button onclick="openPanel('leaderboard')">LEADERBOARD</button>
-<button onclick="openPanel('achievements')">ACHIEVEMENTS</button>
-<button onclick="openPanel('settings')">SETTINGS</button>
+<h1>SKYVORTEX 2.3</h1>
+<h2>LEGENDARY EDITION</h2>
+<p>ENTER THE GALAXY. BECOME A LEGEND.</p>
+<div class="menu">
+<button onclick="startGame()">▶ PLAY</button>
+<button onclick="openPage('skins')">🚀 SPACESHIPS</button>
+<button onclick="openPage('backgrounds')">🌌 BACKGROUNDS</button>
+<button onclick="openPage('rewards')">🎁 DAILY REWARDS</button>
+<button onclick="openPage('wheel')">🎡 DAILY SPIN</button>
+<button onclick="openPage('leaderboard')">🏆 LEADERBOARD</button>
+<button onclick="openPage('achievements')">🥇 ACHIEVEMENTS</button>
+<button onclick="openPage('missions')">🎯 MISSIONS</button>
+<button onclick="openPage('settings')">⚙ SETTINGS</button>
 </div>
-<p id="menuStats"></p>
+<p id="stats"></p>
 </div>
 </div>
 
-<div id="subPanel" class="panel hidden">
+<div id="sub" class="panel hidden">
 <div class="box">
-<h2 id="panelTitle">MENU</h2>
-<div id="panelContent"></div>
-<button onclick="closePanel()">BACK</button>
+<h2 id="pageTitle">MENU</h2>
+<div id="pageContent"></div>
+<button onclick="showMenu()">BACK</button>
 </div>
 </div>
 
-<div id="gameOver" class="panel hidden">
+<div id="over" class="panel hidden">
 <div class="box">
 <h1>GAME OVER</h1>
 <h2 id="finalScore">SCORE: 0</h2>
-<p id="recordText"></p>
+<p id="record"></p>
 <button onclick="startGame()">PLAY AGAIN</button>
 <button onclick="showMenu()">MAIN MENU</button>
 </div>
 </div>
 
-<div id="pausePanel" class="panel hidden">
+<div id="pause" class="panel hidden">
 <div class="box">
 <h1>PAUSED</h1>
 <button onclick="resumeGame()">RESUME</button>
 <button onclick="showMenu()">MAIN MENU</button>
 </div>
 </div>
-
 <div id="toast"></div>
 
 <script>
@@ -88,120 +90,143 @@ p{color:#a9c5d1}
 
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-
-let W=0,H=0,scale=1;
+let W,H,D;
 function resize(){
- W=canvas.width=innerWidth*devicePixelRatio;
- H=canvas.height=innerHeight*devicePixelRatio;
- scale=devicePixelRatio;
- ctx.setTransform(scale,0,0,scale,0,0);
+ D=Math.min(devicePixelRatio||1,2);
  W=innerWidth;H=innerHeight;
+ canvas.width=W*D;canvas.height=H*D;
+ ctx.setTransform(D,0,0,D,0,0);
 }
 addEventListener("resize",resize);resize();
 
 const defaults={
  best:0,gems:0,totalGames:0,selectedSkin:0,selectedBg:0,
  unlockedSkins:[0],unlockedBgs:[0],sound:true,
- dailyDate:"",dailyStreak:0,claimed:false,
+ dailyDate:"",dailyStreak:0,wheelDate:"",
  achievements:[],scores:[]
 };
+
 let data;
 try{
- data={...defaults,...JSON.parse(localStorage.getItem("sv22_save")||"{}")};
+ const old=JSON.parse(localStorage.getItem("sv22_save")||"{}");
+ data={...defaults,...old};
 }catch(e){data={...defaults};}
-data.best=Math.max(data.best||0,Number(localStorage.getItem("sv21_best")||0),Number(localStorage.getItem("sv_best")||0));
+
+data.best=Math.max(data.best||0,
+ Number(localStorage.getItem("sv21_best")||0),
+ Number(localStorage.getItem("sv_best")||0));
+
 function save(){
- try{localStorage.setItem("sv22_save",JSON.stringify(data));}catch(e){toast("SAVE FAILED");}
+ try{localStorage.setItem("sv22_save",JSON.stringify(data));}
+ catch(e){toast("SAVE ERROR");}
  updateStats();
 }
 function updateStats(){
- document.getElementById("menuStats").textContent=
- "BEST: "+data.best+"  •  GEMS: "+data.gems+"  •  GAMES: "+data.totalGames;
+ document.getElementById("stats").textContent=
+ "BEST: "+data.best+" • GEMS: "+data.gems+" • GAMES: "+data.totalGames;
  document.getElementById("best").textContent=data.best;
  document.getElementById("gems").textContent=data.gems;
 }
 updateStats();
 
 const skins=[
- {name:"EMERALD PILOT",color:"#00ff9d",unlock:0},
- {name:"CYAN BLAZE",color:"#00eaff",unlock:10},
- {name:"ELECTRIC BLUE",color:"#388bff",unlock:25},
- {name:"SOLAR GOLD",color:"#ffd447",unlock:50},
- {name:"MAGENTA NOVA",color:"#ff42dd",unlock:100},
- {name:"CRIMSON STAR",color:"#ff465f",unlock:150},
- {name:"GALAXY PURPLE",color:"#a66bff",unlock:200},
- {name:"ICE PHOENIX",color:"#b8f5ff",unlock:300}
+ ["EMERALD PILOT","#00ff9d",0],
+ ["CYAN BLAZE","#00eaff",10],
+ ["ELECTRIC BLUE","#388bff",25],
+ ["SOLAR GOLD","#ffd447",50],
+ ["MAGENTA NOVA","#ff42dd",100],
+ ["CRIMSON STAR","#ff465f",150],
+ ["GALAXY PURPLE","#a66bff",200],
+ ["ICE PHOENIX","#b8f5ff",300]
 ];
-const backgrounds=[
- {name:"DEEP SPACE",color:"#020611",unlock:0},
- {name:"NEBULA BLUE",color:"#06152c",unlock:20},
- {name:"PURPLE GALAXY",color:"#170b2e",unlock:40},
- {name:"SOLAR STORM",color:"#25130a",unlock:75},
- {name:"EMERALD NEBULA",color:"#03221b",unlock:120}
+const bgs=[
+ ["DEEP SPACE","#020611",0],
+ ["NEBULA BLUE","#06152c",20],
+ ["PURPLE GALAXY","#170b2e",40],
+ ["SOLAR STORM","#25130a",75],
+ ["EMERALD NEBULA","#03221b",120]
 ];
 
-let state="menu",score=0,player, gates=[],gems=[],stars=[];
-let frame=0,speed=3,shield=0,boost=0,spawn=0;
-let lastTime=0,anim=0;
+let state="menu",score=0,player=null;
+let gates=[],gems=[],enemies=[],powerups=[],stars=[];
+let frame=0,spawn=0,speed=3,shield=0,boost=0;
+let lastTime=0;
 
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;el.style.display="block";
+function toast(msg){
+ let el=document.getElementById("toast");
+ el.textContent=msg;el.style.display="block";
  clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>el.style.display="none",1800);
+ toast.timer=setTimeout(()=>el.style.display="none",1900);
 }
-function show(id){document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
+function show(id){
+ document.querySelectorAll(".panel").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
 function showMenu(){
  state="menu";show("menu");
  document.getElementById("hud").classList.add("hidden");
- document.getElementById("mobileHelp").classList.add("hidden");
+ document.getElementById("help").classList.add("hidden");
  save();
 }
-function openPanel(which){
- const title=document.getElementById("panelTitle");
- const content=document.getElementById("panelContent");
+function openPage(page){
+ const title=document.getElementById("pageTitle");
+ const content=document.getElementById("pageContent");
  content.innerHTML="";
- const add=(html)=>content.insertAdjacentHTML("beforeend",html);
+ const add=x=>content.insertAdjacentHTML("beforeend",x);
 
- if(which==="skins"){
+ if(page==="skins"){
  title.textContent="SPACESHIP HANGAR";
  skins.forEach((s,i)=>{
- const unlocked=data.unlockedSkins.includes(i)||data.best>=s.unlock;
- add(`<div class="item"><h3 style="color:${s.color}">${s.name}</h3>
- <p>Unlock score: ${s.unlock}</p>
- <p>${unlocked?"UNLOCKED":"LOCKED"}</p>
- <button ${unlocked?"":"disabled"} onclick="selectSkin(${i})">${data.selectedSkin===i?"SELECTED":"SELECT"}</button></div>`);
+ const ok=data.best>=s[2]||data.unlockedSkins.includes(i);
+ add(`<div class="item"><h3 style="color:${s[1]}">${s[0]}</h3>
+ <p>UNLOCK SCORE: ${s[2]}</p>
+ <p>${ok?"UNLOCKED":"LOCKED"}</p>
+ <button ${ok?"":"disabled"} onclick="selectSkin(${i})">${data.selectedSkin===i?"SELECTED":"SELECT"}</button></div>`);
  });
  }
- if(which==="backgrounds"){
- title.textContent="GALAXY BACKGROUNDS";
- backgrounds.forEach((b,i)=>{
- const unlocked=data.unlockedBgs.includes(i)||data.best>=b.unlock;
- add(`<div class="item" style="background:${b.color}"><h3>${b.name}</h3>
- <p>Unlock score: ${b.unlock}</p>
- <p>${unlocked?"UNLOCKED":"LOCKED"}</p>
- <button ${unlocked?"":"disabled"} onclick="selectBg(${i})">${data.selectedBg===i?"SELECTED":"SELECT"}</button></div>`);
+
+ if(page==="backgrounds"){
+ title.textContent="GALAXY WORLDS";
+ bgs.forEach((b,i)=>{
+ const ok=data.best>=b[2]||data.unlockedBgs.includes(i);
+ add(`<div class="item" style="background:${b[1]}"><h3>${b[0]}</h3>
+ <p>UNLOCK SCORE: ${b[2]}</p>
+ <p>${ok?"UNLOCKED":"LOCKED"}</p>
+ <button ${ok?"":"disabled"} onclick="selectBg(${i})">${data.selectedBg===i?"SELECTED":"SELECT"}</button></div>`);
  });
  }
- if(which==="rewards"){
+
+ if(page==="rewards"){
  title.textContent="DAILY REWARDS";
- const today=new Date().toDateString();
- const claimed=data.dailyDate===today;
+ let today=new Date().toDateString();
+ let claimed=data.dailyDate===today;
+ let reward=50+Math.min(data.dailyStreak,6)*25;
  add(`<div class="item"><h3>DAILY LOGIN BONUS</h3>
- <p>Current streak: ${data.dailyStreak} days</p>
- <p>Reward: ${50+Math.min(data.dailyStreak,6)*25} Gems</p>
+ <p>STREAK: ${data.dailyStreak} DAYS</p>
+ <p>REWARD: ${reward} GEMS</p>
  <button ${claimed?"disabled":""} onclick="claimReward()">${claimed?"ALREADY CLAIMED":"CLAIM REWARD"}</button></div>`);
- add(`<p>Come back every day to grow your reward streak!</p>`);
  }
- if(which==="leaderboard"){
+
+ if(page==="wheel"){
+ title.textContent="DAILY SPIN WHEEL";
+ let used=data.wheelDate===new Date().toDateString();
+ add(`<div class="item"><div style="font-size:65px">🎡</div>
+ <h3>LUCKY GALAXY SPIN</h3>
+ <p>WIN 10, 25, 50, 100 OR 200 GEMS!</p>
+ <button ${used?"disabled":""} onclick="spinWheel()">${used?"ALREADY USED TODAY":"SPIN NOW"}</button>
+ <h2 id="spinResult"></h2></div>`);
+ }
+
+ if(page==="leaderboard"){
  title.textContent="LOCAL LEADERBOARD";
- add("<p>Top scores saved on this device</p>");
- const scores=[...data.scores].sort((a,b)=>b-a).slice(0,10);
- if(!scores.length)add("<p>No scores yet. Play a game!</p>");
- scores.forEach((s,i)=>add(`<div class="item">#${i+1} &nbsp; SCORE: ${s}</div>`));
- add("<p>Online global ranking requires a server connection.</p>");
+ add("<p>TOP SCORES ON THIS DEVICE</p>");
+ let scores=[...data.scores].sort((a,b)=>b-a).slice(0,10);
+ if(!scores.length)add("<p>NO SCORES YET</p>");
+ scores.forEach((s,i)=>add(`<div class="item">#${i+1} • SCORE: ${s}</div>`));
+ add("<p>ONLINE GLOBAL RANKING IS NOT ENABLED.</p>");
  }
- if(which==="achievements"){
+
+ if(page==="achievements"){
  title.textContent="ACHIEVEMENTS";
  const list=[
  ["FIRST FLIGHT","Play your first game",data.totalGames>=1],
@@ -209,188 +234,282 @@ function openPanel(which){
  ["SCORE 50","Reach 50 points",data.best>=50],
  ["SCORE 100","Reach 100 points",data.best>=100],
  ["GEM COLLECTOR","Collect 100 gems",data.gems>=100],
- ["VETERAN PILOT","Play 20 games",data.totalGames>=20]
+ ["VETERAN PILOT","Play 20 games",data.totalGames>=20],
+ ["LEGENDARY PILOT","Reach 200 points",data.best>=200]
  ];
  list.forEach(a=>add(`<div class="item"><h3>${a[0]}</h3><p>${a[1]}</p><p>${a[2]?"✓ UNLOCKED":"LOCKED"}</p></div>`));
  }
- if(which==="settings"){
- title.textContent="SETTINGS";
- add(`<div class="item"><p>Sound: ${data.sound?"ON":"OFF"}</p><button onclick="toggleSound()">TOGGLE SOUND</button></div>`);
- add(`<div class="item"><p>Game data is saved on this device.</p><button onclick="exportSave()">EXPORT SAVE</button></div>`);
- add(`<div class="item"><p>Restore a save backup</p><input id="saveFile" type="file" accept=".json" style="max-width:100%;color:white"><button onclick="importSave()">IMPORT SAVE</button></div>`);
- add(`<div class="item"><p>Reset all game progress</p><button onclick="resetSave()">RESET DATA</button></div>`);
+
+ if(page==="missions"){
+ title.textContent="PILOT MISSIONS";
+ const missions=[
+ ["SCORE RUN","Reach 10 points",score>=10||data.best>=10],
+ ["GEM HUNTER","Collect 10 gems",data.gems>=10],
+ ["SPACE VETERAN","Play 5 games",data.totalGames>=5],
+ ["GALAXY LEGEND","Reach 50 points",data.best>=50]
+ ];
+ missions.forEach(m=>add(`<div class="item"><h3>${m[0]}</h3><p>${m[1]}</p><p>${m[2]?"✓ COMPLETED":"IN PROGRESS"}</p></div>`));
  }
- show("subPanel");
+
+ if(page==="settings"){
+ title.textContent="GAME SETTINGS";
+ add(`<div class="item"><p>SOUND: ${data.sound?"ON":"OFF"}</p><button onclick="toggleSound()">TOGGLE SOUND</button></div>`);
+ add(`<div class="item"><p>BACKUP YOUR GAME PROGRESS</p><button onclick="exportSave()">EXPORT SAVE</button></div>`);
+ add(`<div class="item"><p>RESTORE YOUR BACKUP</p><input type="file" id="saveFile" accept=".json"><button onclick="importSave()">IMPORT SAVE</button></div>`);
+ add(`<div class="item"><p>RESET ALL GAME DATA</p><button onclick="resetSave()">RESET DATA</button></div>`);
+ }
+ show("sub");
 }
-function closePanel(){showMenu();}
+
 function selectSkin(i){
- if(data.best<skins[i].unlock&&!data.unlockedSkins.includes(i))return;
- data.selectedSkin=i;save();toast("SPACESHIP SELECTED");openPanel("skins");
+ if(data.best<skins[i][2]&&!data.unlockedSkins.includes(i))return;
+ data.selectedSkin=i;save();toast("SPACESHIP SELECTED");openPage("skins");
 }
 function selectBg(i){
- if(data.best<backgrounds[i].unlock&&!data.unlockedBgs.includes(i))return;
- data.selectedBg=i;save();toast("BACKGROUND SELECTED");openPanel("backgrounds");
+ if(data.best<bgs[i][2]&&!data.unlockedBgs.includes(i))return;
+ data.selectedBg=i;save();toast("BACKGROUND SELECTED");openPage("backgrounds");
 }
 function claimReward(){
- const today=new Date().toDateString();
+ let today=new Date().toDateString();
  if(data.dailyDate===today)return;
- const yesterday=new Date(Date.now()-86400000).toDateString();
+ let yesterday=new Date(Date.now()-86400000).toDateString();
  data.dailyStreak=data.dailyDate===yesterday?data.dailyStreak+1:1;
- const reward=50+Math.min(data.dailyStreak-1,6)*25;
- data.gems+=reward;data.dailyDate=today;
- save();toast("+"+reward+" GEMS CLAIMED");openPanel("rewards");
+ let reward=50+Math.min(data.dailyStreak-1,6)*25;
+ data.gems+=reward;data.dailyDate=today;save();
+ toast("+"+reward+" GEMS");openPage("rewards");
 }
-function toggleSound(){data.sound=!data.sound;save();openPanel("settings");}
+function spinWheel(){
+ if(data.wheelDate===new Date().toDateString())return;
+ const prizes=[10,25,50,100,200];
+ const reward=prizes[Math.floor(Math.random()*prizes.length)];
+ data.gems+=reward;data.wheelDate=new Date().toDateString();save();
+ document.getElementById("spinResult").textContent="YOU WON "+reward+" GEMS!";
+ playTone(850);
+ openPage("wheel");
+}
+function toggleSound(){data.sound=!data.sound;save();openPage("settings");}
 function exportSave(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="skyvortex-save.json";a.click();URL.revokeObjectURL(a.href);
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="skyvortex-2.3-save.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function importSave(){
- const file=document.getElementById("saveFile").files[0];if(!file)return toast("SELECT A SAVE FILE");
+ const file=document.getElementById("saveFile").files[0];
+ if(!file)return toast("SELECT A SAVE FILE");
  const reader=new FileReader();
  reader.onload=()=>{
- try{const imported=JSON.parse(reader.result);data={...defaults,...imported};save();toast("SAVE IMPORTED");openPanel("settings");}
- catch(e){toast("INVALID SAVE FILE");}
+ try{
+ let imported=JSON.parse(reader.result);
+ if(!imported||typeof imported!=="object"||Array.isArray(imported))throw Error();
+ data={...defaults,...imported};
+ data.best=Math.max(0,Number(data.best)||0);
+ data.gems=Math.max(0,Number(data.gems)||0);
+ save();toast("SAVE RESTORED");openPage("settings");
+ }catch(e){toast("INVALID SAVE FILE");}
  };
  reader.readAsText(file);
 }
 function resetSave(){
- if(!confirm("Delete all SKYVORTEX progress?"))return;
- localStorage.removeItem("sv22_save");data={...defaults};save();toast("PROGRESS RESET");openPanel("settings");
+ if(!confirm("Delete all game progress?"))return;
+ localStorage.removeItem("sv22_save");data={...defaults};save();
+ toast("DATA RESET");openPage("settings");
 }
 
 function initStars(){
- stars=Array.from({length:100},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.3,v:Math.random()*1.3+.3}));
+ stars=Array.from({length:110},()=>({
+ x:Math.random()*W,y:Math.random()*H,
+ r:Math.random()*1.8+.3,v:Math.random()*1.3+.3
+ }));
 }
 initStars();
 
 function startGame(){
- score=0;frame=0;speed=3;shield=0;boost=0;spawn=0;
- gates=[];gems=[];
+ score=0;frame=0;spawn=0;speed=3;shield=0;boost=0;
+ gates=[];gems=[];enemies=[];powerups=[];
  player={x:W*.25,y:H*.45,vy:0,r:15};
- state="playing";
- document.getElementById("score").textContent=0;
+ state="playing";data.totalGames++;save();
+ document.getElementById("score").textContent="0";
  document.getElementById("hud").classList.remove("hidden");
- document.getElementById("mobileHelp").classList.remove("hidden");
- show("menu");document.getElementById("menu").classList.add("hidden");
- document.getElementById("gameOver").classList.add("hidden");
- document.getElementById("pausePanel").classList.add("hidden");
- data.totalGames++;save();
+ document.getElementById("help").classList.remove("hidden");
+ document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
 }
 function flap(){
- if(state==="playing"){player.vy=-6.3;playTone(520);}
+ if(state!=="playing")return;
+ player.vy=-6.4;playTone(520);
 }
-function pauseGame(){if(state!=="playing")return;state="paused";show("pausePanel");}
-function resumeGame(){state="playing";document.getElementById("pausePanel").classList.add("hidden");}
+function pauseGame(){
+ if(state!=="playing")return;
+ state="paused";show("pause");
+}
+function resumeGame(){
+ state="playing";document.getElementById("pause").classList.add("hidden");
+}
 function playTone(freq){
  if(!data.sound)return;
- try{const AC=window.AudioContext||window.webkitAudioContext;const a=new AC();const o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.07);o.onended=()=>a.close();}catch(e){}
+ try{
+ const AC=window.AudioContext||window.webkitAudioContext;
+ const a=new AC(),o=a.createOscillator(),g=a.createGain();
+ o.frequency.value=freq;g.gain.value=.035;
+ o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.08);
+ o.onended=()=>a.close();
+ }catch(e){}
 }
 function endGame(){
  if(state!=="playing")return;
  state="over";
+ const old=data.best;
  data.best=Math.max(data.best,score);
- data.scores.push(score);data.scores=data.scores.sort((a,b)=>b-a).slice(0,20);
- skins.forEach((s,i)=>{if(data.best>=s.unlock&&!data.unlockedSkins.includes(i))data.unlockedSkins.push(i);});
- backgrounds.forEach((b,i)=>{if(data.best>=b.unlock&&!data.unlockedBgs.includes(i))data.unlockedBgs.push(i);});
+ data.scores.push(score);
+ data.scores=data.scores.sort((a,b)=>b-a).slice(0,20);
+ skins.forEach((s,i)=>{if(data.best>=s[2]&&!data.unlockedSkins.includes(i))data.unlockedSkins.push(i);});
+ bgs.forEach((b,i)=>{if(data.best>=b[2]&&!data.unlockedBgs.includes(i))data.unlockedBgs.push(i);});
  save();
  document.getElementById("finalScore").textContent="SCORE: "+score;
- document.getElementById("recordText").textContent=score>=data.best?"NEW BEST SCORE!":"BEST SCORE: "+data.best;
- show("gameOver");
- playTone(130);
+ document.getElementById("record").textContent=score>old?"NEW BEST SCORE!":"BEST SCORE: "+data.best;
+ show("over");playTone(140);
 }
 function addGate(){
- const gap=Math.max(145,H*.27-score*.35);
- const top=100+Math.random()*(H-gap-200);
+ let gap=Math.max(150,H*.29-score*.3);
+ let top=90+Math.random()*Math.max(10,H-gap-180);
  gates.push({x:W+50,top,bottom:top+gap,passed:false});
- if(Math.random()<.75)gems.push({x:W+W*.5,y:top+gap/2,r:9,taken:false});
+ if(Math.random()<.85)gems.push({x:W+50+W*.45,y:top+gap/2,r:9});
+ if(Math.random()<.24)enemies.push({x:W+90,y:Math.random()*(H-100)+50,r:13,phase:Math.random()*6});
+ if(Math.random()<.22)powerups.push({x:W+150,y:Math.random()*(H-120)+60,type:Math.random()<.5?"shield":"boost",r:12});
 }
-function collisionGate(g){
- const x=player.x,y=player.y,r=player.r;
- return x+r>g.x&&x-r<g.x+55&&(y-r<g.top||y+r>g.bottom);
+function hitGate(g){
+ let p=player;
+ return p.x+p.r>g.x&&p.x-p.r<g.x+55&&(p.y-p.r<g.top||p.y+p.r>g.bottom);
 }
 function update(dt){
  if(state!=="playing")return;
- frame+=dt;
- const factor=dt/16.67;
+ let f=dt/16.67;frame+=dt;
  speed=3+Math.min(score*.035,3);
- if(boost>0){boost-=dt; }
- player.vy+=.32*factor;
- player.y+=player.vy*factor;
- if(player.y<0||player.y>H) return endGame();
-
+ if(boost>0)boost-=dt;
+ player.vy+=.32*f;player.y+=player.vy*f;
+ if(player.y<0||player.y>H)return endGame();
  spawn+=dt;
  if(spawn>1450){addGate();spawn=0;}
- for(const g of gates){
- g.x-=(boost>0?speed*1.5:speed)*factor;
- if(!g.passed&&g.x+55<player.x){g.passed=true;score++;document.getElementById("score").textContent=score;playTone(740);}
- if(collisionGate(g)){
+
+ for(let g of gates){
+ g.x-=speed*(boost>0?1.5:1)*f;
+ if(!g.passed&&g.x+55<player.x){
+ g.passed=true;score++;
+ document.getElementById("score").textContent=score;playTone(740);
+ }
+ if(hitGate(g)){
  if(shield>0){shield=0;g.x=-100;toast("SHIELD ACTIVATED");}
  else return endGame();
  }
  }
  gates=gates.filter(g=>g.x>-80);
- for(const gem of gems){
- gem.x-=speed*factor;
- if(!gem.taken&&Math.hypot(player.x-gem.x,player.y-gem.y)<player.r+gem.r){
- gem.taken=true;data.gems+=1;document.getElementById("gems").textContent=data.gems;playTone(900);
+
+ for(let g of gems){
+ g.x-=speed*f;
+ if(Math.hypot(player.x-g.x,player.y-g.y)<player.r+g.r){
+ g.taken=true;data.gems++;document.getElementById("gems").textContent=data.gems;
+ playTone(950);
  }
  }
  gems=gems.filter(g=>g.x>-30&&!g.taken);
+
+ for(let e of enemies){
+ e.x-=speed*1.15*f;e.y+=Math.sin(frame/180+e.phase)*1.2*f;
+ if(Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r){
+ if(shield>0){shield=0;e.x=-100;toast("ENEMY BLOCKED");}
+ else return endGame();
+ }
+ }
+ enemies=enemies.filter(e=>e.x>-50);
+
+ for(let p of powerups){
+ p.x-=speed*f;
+ if(Math.hypot(player.x-p.x,player.y-p.y)<player.r+p.r){
+ if(p.type==="shield"){shield=6000;toast("SHIELD POWER-UP");}
+ else{boost=5000;toast("SPEED BOOST");}
+ p.taken=true;playTone(1100);
+ }
+ }
+ powerups=powerups.filter(p=>p.x>-40&&!p.taken);
 }
 function draw(){
- const bg=backgrounds[data.selectedBg]||backgrounds[0];
- ctx.fillStyle=bg.color;ctx.fillRect(0,0,W,H);
- const gradient=ctx.createRadialGradient(W*.7,H*.35,10,W*.7,H*.35,H*.8);
- gradient.addColorStop(0,"#103d5544");gradient.addColorStop(1,"transparent");
- ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
- stars.forEach(s=>{
+ let bg=bgs[data.selectedBg]||bgs[0];
+ ctx.fillStyle=bg[1];ctx.fillRect(0,0,W,H);
+ let glow=ctx.createRadialGradient(W*.7,H*.35,5,W*.7,H*.35,H*.8);
+ glow.addColorStop(0,"#164e6644");glow.addColorStop(1,"transparent");
+ ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+
+ for(let s of stars){
  s.x-=s.v*(state==="playing"?1.5:.4);
  if(s.x<0){s.x=W;s.y=Math.random()*H;}
- ctx.fillStyle="#b8edff";ctx.globalAlpha=.3+Math.sin(frame/400+s.x)*.3;
- ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
- });ctx.globalAlpha=1;
- if(state==="playing"||state==="over"||state==="paused"){
- gates.forEach(g=>{
- ctx.shadowBlur=18;ctx.shadowColor="#00ffc0";
- const grad=ctx.createLinearGradient(g.x,0,g.x+55,0);
- grad.addColorStop(0,"#007d65");grad.addColorStop(.5,"#00ffc0");grad.addColorStop(1,"#007d65");
- ctx.fillStyle=grad;
- ctx.fillRect(g.x,0,55,g.top);
- ctx.fillRect(g.x,g.bottom,55,H-g.bottom);
+ ctx.globalAlpha=.3+Math.sin(frame/400+s.x)*.3;
+ ctx.fillStyle="#c6f4ff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ if(["playing","over","paused"].includes(state)){
+ for(let g of gates){
+ ctx.shadowBlur=17;ctx.shadowColor="#00ffc0";
+ let gr=ctx.createLinearGradient(g.x,0,g.x+55,0);
+ gr.addColorStop(0,"#00765d");gr.addColorStop(.5,"#00ffc0");gr.addColorStop(1,"#00765d");
+ ctx.fillStyle=gr;
+ ctx.fillRect(g.x,0,55,g.top);ctx.fillRect(g.x,g.bottom,55,H-g.bottom);
+ ctx.fillStyle="#b5ffed";
+ ctx.fillRect(g.x-5,g.top-12,65,12);ctx.fillRect(g.x-5,g.bottom,65,12);
  ctx.shadowBlur=0;
- ctx.fillStyle="#aaffee";
- ctx.fillRect(g.x-5,g.top-12,65,12);
- ctx.fillRect(g.x-5,g.bottom,65,12);
- });
- gems.forEach(g=>{
- ctx.fillStyle="#ffd447";ctx.shadowBlur=15;ctx.shadowColor="#ffd447";
+ }
+ for(let g of gems){
+ ctx.fillStyle="#ffd447";ctx.shadowColor="#ffd447";ctx.shadowBlur=15;
  ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- });
+ }
+ for(let e of enemies){
+ ctx.fillStyle="#ff4168";ctx.shadowColor="#ff174c";ctx.shadowBlur=16;
+ ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.fillRect(e.x-5,e.y-3,3,3);ctx.fillRect(e.x+3,e.y-3,3,3);
+ ctx.shadowBlur=0;
+ }
+ for(let p of powerups){
+ ctx.fillStyle=p.type==="shield"?"#00eaff":"#ffd447";
+ ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;
+ ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle="#001";ctx.font="bold 13px Arial";ctx.textAlign="center";
+ ctx.fillText(p.type==="shield"?"S":"B",p.x,p.y+5);
+ }
  if(player){
- const s=skins[data.selectedSkin]||skins[0];
+ const color=skins[data.selectedSkin]?.[1]||"#00ff9d";
  ctx.save();ctx.translate(player.x,player.y);
- ctx.fillStyle=s.color;ctx.shadowBlur=20;ctx.shadowColor=s.color;
+ ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=20;
  ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-15,-12);ctx.lineTo(-9,0);ctx.lineTo(-15,12);ctx.closePath();ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-2,0,4,0,Math.PI*2);ctx.fill();
- if(shield>0){ctx.strokeStyle="#00eaff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.stroke();}
+ ctx.fillStyle="white";ctx.beginPath();ctx.arc(-2,0,4,0,Math.PI*2);ctx.fill();
+ if(shield>0){
+ ctx.strokeStyle="#00eaff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
+ }
  ctx.restore();ctx.shadowBlur=0;
  }
  }
 }
 function loop(t){
- const dt=Math.min(t-lastTime||16,40);lastTime=t;
+ let dt=Math.min(t-lastTime||16,40);lastTime=t;
  update(dt);draw();requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-canvas.addEventListener("pointerdown",e=>{if(state==="playing")flap();});
+canvas.addEventListener("pointerdown",()=>{if(state==="playing")flap();});
 addEventListener("keydown",e=>{
- if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();if(state==="playing")flap();else if(state==="menu")startGame();}
- if(e.code==="Escape"){if(state==="playing")pauseGame();else if(state==="paused")resumeGame();}
+ if(e.code==="Space"||e.code==="ArrowUp"){
+ e.preventDefault();
+ if(state==="playing")flap();
+ else if(state==="menu")startGame();
+ }
+ if(e.code==="Escape"){
+ if(state==="playing")pauseGame();
+ else if(state==="paused")resumeGame();
+ }
 });
-let lastPause=0;
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pauseGame();});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&state==="playing")pauseGame();
+});
 updateStats();
 </script>
 </body>
