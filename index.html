@@ -3,529 +3,395 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#030712">
-<title>SKYVORTEX 2.1 - PREMIUM EDITION</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#020611">
+<title>SKYVORTEX 2.2 - ULTIMATE EDITION</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#030712;color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:pan-y}
-#app{height:100dvh;width:100%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#092b45,#030712 75%)}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.screen{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;flex-direction:column;padding:18px;text-align:center}
-.screen.active{display:flex}
-.logo{font-size:clamp(35px,9vw,65px);font-weight:1000;letter-spacing:3px;text-shadow:0 0 12px #00e5ff,0 0 35px #00ff9d}
-.subtitle{color:#00e5ff;letter-spacing:5px;font-size:12px;margin:10px 0 25px}
-.panel{width:min(430px,95vw);max-height:90vh;overflow-y:auto;padding:22px;border:1px solid #00e5ff77;border-radius:20px;background:#061426ed;box-shadow:0 0 35px #00e5ff22}
-h2{color:#00ff9d;margin-bottom:15px;letter-spacing:2px}
-button,select{width:100%;padding:14px;margin:6px 0;border:1px solid #00ff9d88;border-radius:11px;background:linear-gradient(100deg,#07503d,#063c67);color:white;font-weight:bold;font-size:14px}
-button:active{transform:scale(.97);filter:brightness(1.5)}
-.primary{background:linear-gradient(100deg,#00b978,#00a6d9);color:#00121a;border:0}
-.secondary{background:#14243b}
-.small{font-size:12px;color:#a8c5d7;line-height:1.7;margin:10px 0}
-.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff15;font-size:13px}
-#hud{position:absolute;top:12px;left:0;right:0;z-index:3;display:none;justify-content:space-between;align-items:center;padding:0 12px;pointer-events:none}
-#hud span{font-size:14px;font-weight:bold;text-shadow:0 0 10px #00e5ff}
-#hud button{width:auto;padding:9px 12px;pointer-events:auto}
-#tip{position:absolute;top:55px;width:100%;text-align:center;font-size:11px;color:#b2e9ee;z-index:3;pointer-events:none}
-#toast{position:absolute;z-index:9;bottom:25px;left:50%;transform:translateX(-50%);display:none;background:#063c36;border:1px solid #00ff9d;padding:12px 17px;border-radius:12px;white-space:nowrap;font-size:13px}
-.skinrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
-.skin{width:100px;border:1px solid #397c8c;border-radius:10px;padding:12px;background:#102138;font-size:11px}
-.skin.selected{border:2px solid #00ff9d}
+*{box-sizing:border-box}
+body{margin:0;background:#020611;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+button{border:1px solid #00e69a;background:#071a20;color:#00ffc0;padding:12px 18px;border-radius:12px;font-weight:bold;cursor:pointer;margin:5px}
+button:active{transform:scale(.96)}
+#game{display:block;width:100vw;height:100dvh;background:#020611;touch-action:none}
+#hud{position:absolute;top:12px;left:0;width:100%;display:flex;justify-content:space-around;pointer-events:none;font-weight:bold;text-shadow:0 0 10px #00ffc0}
+#hud span{background:#071a20cc;padding:9px 13px;border:1px solid #00e69a;border-radius:10px}
+.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#020611cc;padding:15px}
+.box{width:min(92vw,430px);max-height:85dvh;overflow:auto;text-align:center;background:linear-gradient(145deg,#081a29,#030912);border:1px solid #00e69a;border-radius:22px;padding:24px;box-shadow:0 0 30px #00e69a33}
+h1{color:#00ffc0;font-size:29px;text-shadow:0 0 15px #00e69a}
+h2{color:#00e6ff}
+p{color:#a9c5d1}
+.menuButtons{display:flex;flex-wrap:wrap;justify-content:center}
+.hidden{display:none!important}
+.item{padding:12px;margin:8px 0;border:1px solid #175b61;border-radius:12px;background:#06141d}
+.item button{margin-top:8px}
+#toast{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);background:#06352c;border:1px solid #00ffc0;padding:12px 18px;border-radius:12px;display:none;white-space:nowrap}
+#mobileHelp{position:absolute;bottom:12px;width:100%;text-align:center;color:#8aa8b7;font-size:12px;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="app">
 <canvas id="game"></canvas>
 
-<div id="hud">
-<span>SCORE <b id="score">0</b></span>
-<button onclick="pauseGame()">Ⅱ PAUSE</button>
-<span>BEST <b id="bestHud">0</b></span>
+<div id="hud" class="hidden">
+<span> SCORE: <b id="score">0</b></span>
+<span> BEST: <b id="best">0</b></span>
+<span> GEMS: <b id="gems">0</b></span>
 </div>
-<div id="tip">TAP / CLICK / SPACE TO FLY</div>
+<div id="mobileHelp" class="hidden">TAP TO FLY • AVOID ENERGY GATES</div>
 
-<section class="screen active" id="loading">
-<div class="logo">SKYVORTEX</div>
-<div class="subtitle">2.1 PREMIUM EDITION</div>
-<p>LOADING GALAXY...</p>
-</section>
-
-<section class="screen" id="menu">
-<div class="logo">SKYVORTEX</div>
-<div class="subtitle">2.1 • PREMIUM EDITION</div>
-<div class="panel">
-<h2>SPACE FLIGHT</h2>
-<div class="stat"><span>BEST SCORE</span><b id="bestMenu">0</b></div>
-<div class="stat"><span>GEMS COLLECTED</span><b id="gemTotal">0</b></div>
-<button class="primary" onclick="startGame()">▶ START GAME</button>
-<button onclick="show('skins')">✦ SPACECRAFT SKINS</button>
-<button onclick="show('missions')">🏆 MISSIONS & ACHIEVEMENTS</button>
-<button class="secondary" onclick="show('settings')">⚙ SETTINGS</button>
-<button class="secondary" onclick="show('help')">HOW TO PLAY</button>
+<div id="menu" class="panel">
+<div class="box">
+<h1>SKYVORTEX 2.2</h1>
+<p>ULTIMATE EDITION</p>
+<p>Enter the neon galaxy. Beat your best score!</p>
+<div class="menuButtons">
+<button onclick="startGame()">PLAY</button>
+<button onclick="openPanel('skins')">SPACESHIPS</button>
+<button onclick="openPanel('backgrounds')">BACKGROUNDS</button>
+<button onclick="openPanel('rewards')">DAILY REWARDS</button>
+<button onclick="openPanel('leaderboard')">LEADERBOARD</button>
+<button onclick="openPanel('achievements')">ACHIEVEMENTS</button>
+<button onclick="openPanel('settings')">SETTINGS</button>
 </div>
-<div class="small">FLY • DODGE • COLLECT • SURVIVE</div>
-</section>
-
-<section class="screen" id="pause">
-<div class="panel">
-<h2>GAME PAUSED</h2>
-<button class="primary" onclick="resumeGame()">▶ RESUME</button>
-<button onclick="startGame()">↻ RESTART</button>
-<button class="secondary" onclick="goMenu()">MAIN MENU</button>
+<p id="menuStats"></p>
 </div>
-</section>
-
-<section class="screen" id="over">
-<div class="panel">
-<h2>MISSION FAILED</h2>
-<div class="stat"><span>YOUR SCORE</span><b id="finalScore">0</b></div>
-<div class="stat"><span>BEST SCORE</span><b id="finalBest">0</b></div>
-<div class="stat"><span>GEMS THIS RUN</span><b id="runGems">0</b></div>
-<p class="small" id="resultText"></p>
-<button class="primary" onclick="startGame()">↻ PLAY AGAIN</button>
-<button class="secondary" onclick="goMenu()">MAIN MENU</button>
 </div>
-</section>
 
-<section class="screen" id="settings">
-<div class="panel">
-<h2>SETTINGS</h2>
-<label>DIFFICULTY</label>
-<select id="difficulty" onchange="saveSettings()">
-<option value="easy">EASY</option>
-<option value="normal">NORMAL</option>
-<option value="hard">HARD</option>
-</select>
-<button onclick="toggleSound()" id="soundBtn">SOUND: ON</button>
-<button onclick="toggleMusic()" id="musicBtn">MUSIC: ON</button>
-<button onclick="toggleVibration()" id="vibeBtn">VIBRATION: ON</button>
-<button class="secondary" onclick="show('menu')">BACK</button>
+<div id="subPanel" class="panel hidden">
+<div class="box">
+<h2 id="panelTitle">MENU</h2>
+<div id="panelContent"></div>
+<button onclick="closePanel()">BACK</button>
 </div>
-</section>
+</div>
 
-<section class="screen" id="help">
-<div class="panel">
-<h2>HOW TO PLAY</h2>
-<p class="small">
-TAP, CLICK OR PRESS SPACE TO FLY.<br><br>
-AVOID THE ENERGY GATES.<br><br>
-COLLECT GEMS FOR BONUS REWARDS.<br><br>
-BLUE ORBS GIVE SPEED BOOST.<br><br>
-GREEN ORBS GIVE PROTECTIVE SHIELD.<br><br>
-SURVIVE AND BEAT YOUR BEST SCORE!
-</p>
-<button class="primary" onclick="show('menu')">GOT IT</button>
+<div id="gameOver" class="panel hidden">
+<div class="box">
+<h1>GAME OVER</h1>
+<h2 id="finalScore">SCORE: 0</h2>
+<p id="recordText"></p>
+<button onclick="startGame()">PLAY AGAIN</button>
+<button onclick="showMenu()">MAIN MENU</button>
 </div>
-</section>
+</div>
 
-<section class="screen" id="skins">
-<div class="panel">
-<h2>SPACECRAFT SKINS</h2>
-<p class="small">Unlock ships by reaching score milestones.</p>
-<div class="skinrow" id="skinList"></div>
-<p class="small" id="skinInfo"></p>
-<button class="primary" onclick="show('menu')">BACK</button>
+<div id="pausePanel" class="panel hidden">
+<div class="box">
+<h1>PAUSED</h1>
+<button onclick="resumeGame()">RESUME</button>
+<button onclick="showMenu()">MAIN MENU</button>
 </div>
-</section>
-
-<section class="screen" id="missions">
-<div class="panel">
-<h2>MISSIONS & ACHIEVEMENTS</h2>
-<div class="stat"><span>FIRST FLIGHT</span><b id="a1">LOCKED</b></div>
-<div class="stat"><span>SCORE 10</span><b id="a10">LOCKED</b></div>
-<div class="stat"><span>SCORE 25</span><b id="a25">LOCKED</b></div>
-<div class="stat"><span>SCORE 50</span><b id="a50">LOCKED</b></div>
-<div class="stat"><span>COLLECT 10 GEMS</span><b id="aGems">LOCKED</b></div>
-<p class="small">DAILY MISSION: SCORE 20 POINTS IN ONE RUN.</p>
-<div class="stat"><span>DAILY STATUS</span><b id="dailyStatus">NOT COMPLETED</b></div>
-<button class="primary" onclick="startGame(true)">START DAILY MISSION</button>
-<button class="secondary" onclick="show('menu')">BACK</button>
 </div>
-</section>
 
 <div id="toast"></div>
-</div>
 
 <script>
 "use strict";
-const $=id=>document.getElementById(id);
-const canvas=$("game"),ctx=canvas.getContext("2d");
-let W=innerWidth,H=innerHeight,DPR=1;
-let state="loading",player=null,gates=[],objects=[],particles=[],stars=[];
-let score=0,frame=0,lastTime=0,spawn=0;
-let runGems=0,totalGems=Number(localStorage.getItem("sv21_gems")||0);
-let best=Number(localStorage.getItem("sv21_best")||localStorage.getItem("sv_best")||0);
-let difficulty=localStorage.getItem("sv21_difficulty")||"normal";
-let soundOn=localStorage.getItem("sv21_sound")!=="false";
-let musicOn=localStorage.getItem("sv21_music")!=="false";
-let vibrationOn=localStorage.getItem("sv21_vibe")!=="false";
-let selectedSkin=Number(localStorage.getItem("sv_skin")||0);
-let unlocked=JSON.parse(localStorage.getItem("sv_skins")||"[0]");
-let dailyDate=new Date().toDateString();
-let dailyDone=localStorage.getItem("sv21_daily")===dailyDate;
-let challenge=false,ended=false,shield=0,boost=0;
-let audio=null,musicTimer=null;
 
-const skins=[
-{name:"NEON GREEN",color:"#00ff9d",unlock:0},
-{name:"CYAN BLAZE",color:"#00e5ff",unlock:10},
-{name:"ELECTRIC BLUE",color:"#4788ff",unlock:25},
-{name:"SOLAR GOLD",color:"#ffd34e",unlock:50},
-{name:"MAGENTA NOVA",color:"#ff49d6",unlock:100}
-];
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
+let W=0,H=0,scale=1;
 function resize(){
- W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
- canvas.width=W*DPR;canvas.height=H*DPR;
- canvas.style.width=W+"px";canvas.style.height=H+"px";
- ctx.setTransform(DPR,0,0,DPR,0,0);
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ scale=devicePixelRatio;
+ ctx.setTransform(scale,0,0,scale,0,0);
+ W=innerWidth;H=innerHeight;
 }
 addEventListener("resize",resize);resize();
 
-function show(id){
- document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
- $(id).classList.add("active");
- $("hud").style.display="none";$("tip").style.display="none";
- state=id;
- if(id==="menu")updateMenu();
- if(id==="skins")renderSkins();
- if(id==="missions")updateMissions();
+const defaults={
+ best:0,gems:0,totalGames:0,selectedSkin:0,selectedBg:0,
+ unlockedSkins:[0],unlockedBgs:[0],sound:true,
+ dailyDate:"",dailyStreak:0,claimed:false,
+ achievements:[],scores:[]
+};
+let data;
+try{
+ data={...defaults,...JSON.parse(localStorage.getItem("sv22_save")||"{}")};
+}catch(e){data={...defaults};}
+data.best=Math.max(data.best||0,Number(localStorage.getItem("sv21_best")||0),Number(localStorage.getItem("sv_best")||0));
+function save(){
+ try{localStorage.setItem("sv22_save",JSON.stringify(data));}catch(e){toast("SAVE FAILED");}
+ updateStats();
 }
-function toast(t){
- $("toast").textContent=t;$("toast").style.display="block";
+function updateStats(){
+ document.getElementById("menuStats").textContent=
+ "BEST: "+data.best+"  •  GEMS: "+data.gems+"  •  GAMES: "+data.totalGames;
+ document.getElementById("best").textContent=data.best;
+ document.getElementById("gems").textContent=data.gems;
+}
+updateStats();
+
+const skins=[
+ {name:"EMERALD PILOT",color:"#00ff9d",unlock:0},
+ {name:"CYAN BLAZE",color:"#00eaff",unlock:10},
+ {name:"ELECTRIC BLUE",color:"#388bff",unlock:25},
+ {name:"SOLAR GOLD",color:"#ffd447",unlock:50},
+ {name:"MAGENTA NOVA",color:"#ff42dd",unlock:100},
+ {name:"CRIMSON STAR",color:"#ff465f",unlock:150},
+ {name:"GALAXY PURPLE",color:"#a66bff",unlock:200},
+ {name:"ICE PHOENIX",color:"#b8f5ff",unlock:300}
+];
+const backgrounds=[
+ {name:"DEEP SPACE",color:"#020611",unlock:0},
+ {name:"NEBULA BLUE",color:"#06152c",unlock:20},
+ {name:"PURPLE GALAXY",color:"#170b2e",unlock:40},
+ {name:"SOLAR STORM",color:"#25130a",unlock:75},
+ {name:"EMERALD NEBULA",color:"#03221b",unlock:120}
+];
+
+let state="menu",score=0,player, gates=[],gems=[],stars=[];
+let frame=0,speed=3,shield=0,boost=0,spawn=0;
+let lastTime=0,anim=0;
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
  clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>$("toast").style.display="none",1900);
+ toast.timer=setTimeout(()=>el.style.display="none",1800);
 }
-function updateMenu(){
- $("bestMenu").textContent=best;
- $("gemTotal").textContent=totalGems;
- $("bestHud").textContent=best;
+function show(id){document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
+function showMenu(){
+ state="menu";show("menu");
+ document.getElementById("hud").classList.add("hidden");
+ document.getElementById("mobileHelp").classList.add("hidden");
+ save();
 }
-function initAudio(){
- if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
- if(audio.state==="suspended")audio.resume();
-}
-function tone(freq,duration=.1,type="sine",volume=.035){
- if(!soundOn)return;
- initAudio();
- const o=audio.createOscillator(),g=audio.createGain();
- o.type=type;o.frequency.value=freq;
- g.gain.setValueAtTime(volume,audio.currentTime);
- g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
- o.connect(g);g.connect(audio.destination);
- o.start();o.stop(audio.currentTime+duration);
-}
-function startMusic(){
- stopMusic();if(!musicOn)return;
- initAudio();
- const notes=[110,165,220,165,130,196,247,196];let i=0;
- musicTimer=setInterval(()=>{
- if(state==="playing")tone(notes[i++%notes.length],.3,"triangle",.009);
- },400);
-}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
-function toggleSound(){
- soundOn=!soundOn;localStorage.setItem("sv21_sound",soundOn);
- $("soundBtn").textContent="SOUND: "+(soundOn?"ON":"OFF");
-}
-function toggleMusic(){
- musicOn=!musicOn;localStorage.setItem("sv21_music",musicOn);
- $("musicBtn").textContent="MUSIC: "+(musicOn?"ON":"OFF");
- if(musicOn&&state==="playing")startMusic();else stopMusic();
-}
-function toggleVibration(){
- vibrationOn=!vibrationOn;localStorage.setItem("sv21_vibe",vibrationOn);
- $("vibeBtn").textContent="VIBRATION: "+(vibrationOn?"ON":"OFF");
-}
-function vibrate(){if(vibrationOn&&navigator.vibrate)navigator.vibrate(70);}
-function saveSettings(){
- difficulty=$("difficulty").value;
- localStorage.setItem("sv21_difficulty",difficulty);
-}
-$("difficulty").value=difficulty;
-$("soundBtn").textContent="SOUND: "+(soundOn?"ON":"OFF");
-$("musicBtn").textContent="MUSIC: "+(musicOn?"ON":"OFF");
-$("vibeBtn").textContent="VIBRATION: "+(vibrationOn?"ON":"OFF");
+function openPanel(which){
+ const title=document.getElementById("panelTitle");
+ const content=document.getElementById("panelContent");
+ content.innerHTML="";
+ const add=(html)=>content.insertAdjacentHTML("beforeend",html);
 
-function makeStars(){
- stars=[];
- for(let i=0;i<100;i++)stars.push({
- x:Math.random()*W,y:Math.random()*H,
- size:Math.random()*2+.4,speed:Math.random()*1.3+.3,
- phase:Math.random()*6
- });
-}
-makeStars();
-
-function startGame(isDaily=false){
- initAudio();challenge=isDaily;score=0;frame=0;spawn=0;
- gates=[];objects=[];particles=[];runGems=0;
- shield=0;boost=0;ended=false;
- player={x:W*.25,y:H*.45,vy:0,r:13};
- $("score").textContent="0";
- $("bestHud").textContent=best;
- document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
- $("hud").style.display="flex";$("tip").style.display="block";
- state="playing";lastTime=performance.now();startMusic();
- requestAnimationFrame(loop);
-}
-function fly(){
- if(state!=="playing")return;
- player.vy=-H*.49/60;
- tone(430,.06);
-}
-function pauseGame(){
- if(state!=="playing")return;
- stopMusic();show("pause");
-}
-function resumeGame(){
- if(state!=="pause")return;
- document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
- $("hud").style.display="flex";$("tip").style.display="block";
- state="playing";lastTime=performance.now();startMusic();
- requestAnimationFrame(loop);
-}
-function goMenu(){stopMusic();show("menu");}
-canvas.addEventListener("pointerdown",e=>{
- if(e.cancelable)e.preventDefault();fly();
-});
-addEventListener("keydown",e=>{
- if(["Space","ArrowUp","KeyW"].includes(e.code)){
- e.preventDefault();
- if(state==="playing")fly();
- else if(state==="menu")startGame();
- }
- if(e.code==="Escape"||e.code==="KeyP"){
- if(state==="playing")pauseGame();
- else if(state==="pause")resumeGame();
- }
-});
-
-function spawnGate(){
- let gap=H*(difficulty==="easy"?.30:difficulty==="hard"?.21:.25);
- let top=75+Math.random()*(H-gap-150);
- let speed=(difficulty==="easy"?2.6:difficulty==="hard"?4:3.2);
- gates.push({x:W+30,top,bottom:top+gap,width:65,speed,passed:false});
-}
-function spawnPower(){
- const types=["gem","gem","gem","boost","shield"];
- let type=types[Math.floor(Math.random()*types.length)];
- objects.push({x:W+45,y:H*.18+Math.random()*H*.64,r:type==="gem"?9:13,type,phase:Math.random()*6,got:false});
-}
-function burst(x,y,color,count=12){
- for(let i=0;i<count;i++){
- let a=Math.random()*Math.PI*2,s=Math.random()*4+1;
- particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:35,color});
- }
-}
-function unlockSkins(){
+ if(which==="skins"){
+ title.textContent="SPACESHIP HANGAR";
  skins.forEach((s,i)=>{
- if(score>=s.unlock&&!unlocked.includes(i)){
- unlocked.push(i);localStorage.setItem("sv_skins",JSON.stringify(unlocked));
- toast(s.name+" UNLOCKED!");
- }
+ const unlocked=data.unlockedSkins.includes(i)||data.best>=s.unlock;
+ add(`<div class="item"><h3 style="color:${s.color}">${s.name}</h3>
+ <p>Unlock score: ${s.unlock}</p>
+ <p>${unlocked?"UNLOCKED":"LOCKED"}</p>
+ <button ${unlocked?"":"disabled"} onclick="selectSkin(${i})">${data.selectedSkin===i?"SELECTED":"SELECT"}</button></div>`);
  });
+ }
+ if(which==="backgrounds"){
+ title.textContent="GALAXY BACKGROUNDS";
+ backgrounds.forEach((b,i)=>{
+ const unlocked=data.unlockedBgs.includes(i)||data.best>=b.unlock;
+ add(`<div class="item" style="background:${b.color}"><h3>${b.name}</h3>
+ <p>Unlock score: ${b.unlock}</p>
+ <p>${unlocked?"UNLOCKED":"LOCKED"}</p>
+ <button ${unlocked?"":"disabled"} onclick="selectBg(${i})">${data.selectedBg===i?"SELECTED":"SELECT"}</button></div>`);
+ });
+ }
+ if(which==="rewards"){
+ title.textContent="DAILY REWARDS";
+ const today=new Date().toDateString();
+ const claimed=data.dailyDate===today;
+ add(`<div class="item"><h3>DAILY LOGIN BONUS</h3>
+ <p>Current streak: ${data.dailyStreak} days</p>
+ <p>Reward: ${50+Math.min(data.dailyStreak,6)*25} Gems</p>
+ <button ${claimed?"disabled":""} onclick="claimReward()">${claimed?"ALREADY CLAIMED":"CLAIM REWARD"}</button></div>`);
+ add(`<p>Come back every day to grow your reward streak!</p>`);
+ }
+ if(which==="leaderboard"){
+ title.textContent="LOCAL LEADERBOARD";
+ add("<p>Top scores saved on this device</p>");
+ const scores=[...data.scores].sort((a,b)=>b-a).slice(0,10);
+ if(!scores.length)add("<p>No scores yet. Play a game!</p>");
+ scores.forEach((s,i)=>add(`<div class="item">#${i+1} &nbsp; SCORE: ${s}</div>`));
+ add("<p>Online global ranking requires a server connection.</p>");
+ }
+ if(which==="achievements"){
+ title.textContent="ACHIEVEMENTS";
+ const list=[
+ ["FIRST FLIGHT","Play your first game",data.totalGames>=1],
+ ["SCORE 10","Reach 10 points",data.best>=10],
+ ["SCORE 50","Reach 50 points",data.best>=50],
+ ["SCORE 100","Reach 100 points",data.best>=100],
+ ["GEM COLLECTOR","Collect 100 gems",data.gems>=100],
+ ["VETERAN PILOT","Play 20 games",data.totalGames>=20]
+ ];
+ list.forEach(a=>add(`<div class="item"><h3>${a[0]}</h3><p>${a[1]}</p><p>${a[2]?"✓ UNLOCKED":"LOCKED"}</p></div>`));
+ }
+ if(which==="settings"){
+ title.textContent="SETTINGS";
+ add(`<div class="item"><p>Sound: ${data.sound?"ON":"OFF"}</p><button onclick="toggleSound()">TOGGLE SOUND</button></div>`);
+ add(`<div class="item"><p>Game data is saved on this device.</p><button onclick="exportSave()">EXPORT SAVE</button></div>`);
+ add(`<div class="item"><p>Restore a save backup</p><input id="saveFile" type="file" accept=".json" style="max-width:100%;color:white"><button onclick="importSave()">IMPORT SAVE</button></div>`);
+ add(`<div class="item"><p>Reset all game progress</p><button onclick="resetSave()">RESET DATA</button></div>`);
+ }
+ show("subPanel");
 }
-function addScore(n){
- score+=n;$("score").textContent=score;
- tone(700,.08);
- unlockSkins();
- if(challenge&&score>=20&&!dailyDone){
- dailyDone=true;localStorage.setItem("sv21_daily",dailyDate);
- toast("DAILY MISSION COMPLETED!");
- }
+function closePanel(){showMenu();}
+function selectSkin(i){
+ if(data.best<skins[i].unlock&&!data.unlockedSkins.includes(i))return;
+ data.selectedSkin=i;save();toast("SPACESHIP SELECTED");openPanel("skins");
 }
-function hitGate(){
- if(shield>0){
- shield=0;burst(player.x,player.y,"#00ff9d",25);
- toast("SHIELD PROTECTED YOU!");
- tone(250,.2,"triangle");vibrate();
- return false;
- }
- endGame();return true;
+function selectBg(i){
+ if(data.best<backgrounds[i].unlock&&!data.unlockedBgs.includes(i))return;
+ data.selectedBg=i;save();toast("BACKGROUND SELECTED");openPanel("backgrounds");
 }
-function update(dt){
- let s=dt/16.67;frame++;
- let gravity=difficulty==="hard"?.49:.40;
- player.vy+=gravity*s;player.y+=player.vy*s;
- if(shield>0)shield=Math.max(0,shield-dt);
- if(boost>0)boost=Math.max(0,boost-dt);
- let interval=Math.max(43,Math.floor(88-score*.8));
- if(frame%interval===0)spawnGate();
- if(frame%145===0)spawnPower();
-
- gates.forEach(g=>{
- g.x-=(g.speed+(boost>0?1.4:0))*s;
- if(!g.passed&&g.x+g.width<player.x){
- g.passed=true;addScore(1);
- burst(player.x,player.y,skins[selectedSkin].color,7);
- }
- if(player.x+player.r>g.x&&player.x-player.r<g.x+g.width&&
- (player.y-player.r<g.top||player.y+player.r>g.bottom)){
- hitGate();
- }
- });
- gates=gates.filter(g=>g.x+g.width>-30);
-
- objects.forEach(o=>{
- o.x-=3*s;o.phase+=.08*s;
- o.y+=Math.sin(o.phase)*.5;
- if(!o.got&&Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r+3){
- o.got=true;
- if(o.type==="gem"){
- runGems++;totalGems++;
- localStorage.setItem("sv21_gems",totalGems);
- addScore(2);toast("+2 GEMS BONUS!");
- burst(o.x,o.y,"#ffe66d",15);
- }else if(o.type==="boost"){
- boost=5000;toast("SPEED BOOST ACTIVATED!");
- tone(900,.2,"sine");
- burst(o.x,o.y,"#00e5ff",20);
- }else{
- shield=7000;toast("PROTECTIVE SHIELD ACTIVATED!");
- tone(600,.2,"sine");
- burst(o.x,o.y,"#00ff9d",20);
- }
- }
- });
- objects=objects.filter(o=>o.x>-30&&!o.got);
-
- if(player.y-player.r<0||player.y+player.r>H)hitGate();
- particles.forEach(p=>{
- p.x+=p.vx*s;p.y+=p.vy*s;p.life-=s;
- });
- particles=particles.filter(p=>p.life>0);
- stars.forEach(st=>{
- st.x-=st.speed*s;
- if(st.x<0){st.x=W;st.y=Math.random()*H;}
- });
+function claimReward(){
+ const today=new Date().toDateString();
+ if(data.dailyDate===today)return;
+ const yesterday=new Date(Date.now()-86400000).toDateString();
+ data.dailyStreak=data.dailyDate===yesterday?data.dailyStreak+1:1;
+ const reward=50+Math.min(data.dailyStreak-1,6)*25;
+ data.gems+=reward;data.dailyDate=today;
+ save();toast("+"+reward+" GEMS CLAIMED");openPanel("rewards");
 }
-function draw(){
- ctx.clearRect(0,0,W,H);
- let bg=ctx.createLinearGradient(0,0,W,H);
- bg.addColorStop(0,"#020716");bg.addColorStop(.55,"#07152e");bg.addColorStop(1,"#092e42");
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-
- stars.forEach(st=>{
- let alpha=.4+.5*Math.sin(frame*.025+st.phase);
- ctx.fillStyle="rgba(180,235,255,"+alpha+")";
- ctx.beginPath();ctx.arc(st.x,st.y,st.size,0,Math.PI*2);ctx.fill();
- });
- // Galaxy glow
- let glow=ctx.createRadialGradient(W*.72,H*.3,5,W*.72,H*.3,W*.6);
- glow.addColorStop(0,"#164d8040");glow.addColorStop(1,"#07132900");
- ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-
- // Energy gates
- gates.forEach(g=>{
- ctx.save();ctx.shadowBlur=22;ctx.shadowColor="#00ff9d";
- let grad=ctx.createLinearGradient(g.x,0,g.x+g.width,0);
- grad.addColorStop(0,"#006b5a");grad.addColorStop(.5,"#00ff9d");grad.addColorStop(1,"#007ca5");
- ctx.fillStyle=grad;
- ctx.fillRect(g.x,0,g.width,g.top);
- ctx.fillRect(g.x,g.bottom,g.width,H-g.bottom);
- ctx.fillStyle="#c4fff0";
- ctx.fillRect(g.x-5,g.top-8,g.width+10,8);
- ctx.fillRect(g.x-5,g.bottom,g.width+10,8);
- ctx.restore();
- });
-
- // Collectibles and power-ups
- objects.forEach(o=>{
- ctx.save();ctx.translate(o.x,o.y);
- let color=o.type==="gem"?"#ffe66d":o.type==="boost"?"#00e5ff":"#00ff9d";
- ctx.shadowBlur=22;ctx.shadowColor=color;ctx.fillStyle=color;
- if(o.type==="gem"){
- ctx.rotate(Math.PI/4);
- ctx.fillRect(-7,-7,14,14);
- }else{
- ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#061426";ctx.font="bold 13px Arial";
- ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.fillText(o.type==="boost"?"⚡":"+",0,1);
- }
- ctx.restore();
- });
-
- // Particle explosions
- particles.forEach(p=>{
- ctx.globalAlpha=Math.max(0,p.life/35);
- ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);
- ctx.globalAlpha=1;
- });
-
- // Spaceship
- if(player&&["playing","pause"].includes(state)){
- ctx.save();ctx.translate(player.x,player.y);
- ctx.rotate(Math.max(-.5,Math.min(.7,player.vy*.04)));
- let color=skins[selectedSkin].color;
- ctx.shadowBlur=25;ctx.shadowColor=color;
- // Engine flame
- ctx.fillStyle=boost>0?"#00e5ff":"#ff9b43";
- ctx.beginPath();ctx.moveTo(-10,-5);ctx.lineTo(-23,0);ctx.lineTo(-10,5);ctx.fill();
- // Ship body
- ctx.fillStyle=color;
- ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-12,-11);ctx.lineTo(-8,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(3,-2,3,0,Math.PI*2);ctx.fill();
- // Shield ring
- if(shield>0){
- ctx.strokeStyle="#00ff9d";ctx.lineWidth=3;ctx.shadowBlur=20;
- ctx.beginPath();ctx.arc(0,0,23,0,Math.PI*2);ctx.stroke();
- }
- ctx.restore();
- }
- if(boost>0||shield>0){
- ctx.fillStyle="#d9ffff";ctx.font="bold 12px Arial";
- if(boost>0)ctx.fillText("BOOST ACTIVE",15,H-38);
- if(shield>0)ctx.fillText("SHIELD ACTIVE",15,H-20);
- }
+function toggleSound(){data.sound=!data.sound;save();openPanel("settings");}
+function exportSave(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="skyvortex-save.json";a.click();URL.revokeObjectURL(a.href);
 }
-function loop(now){
- if(state!=="playing")return;
- let dt=Math.min(now-lastTime,35);lastTime=now;
- update(dt);draw();
- if(state==="playing")requestAnimationFrame(loop);
+function importSave(){
+ const file=document.getElementById("saveFile").files[0];if(!file)return toast("SELECT A SAVE FILE");
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{const imported=JSON.parse(reader.result);data={...defaults,...imported};save();toast("SAVE IMPORTED");openPanel("settings");}
+ catch(e){toast("INVALID SAVE FILE");}
+ };
+ reader.readAsText(file);
+}
+function resetSave(){
+ if(!confirm("Delete all SKYVORTEX progress?"))return;
+ localStorage.removeItem("sv22_save");data={...defaults};save();toast("PROGRESS RESET");openPanel("settings");
+}
+
+function initStars(){
+ stars=Array.from({length:100},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.3,v:Math.random()*1.3+.3}));
+}
+initStars();
+
+function startGame(){
+ score=0;frame=0;speed=3;shield=0;boost=0;spawn=0;
+ gates=[];gems=[];
+ player={x:W*.25,y:H*.45,vy:0,r:15};
+ state="playing";
+ document.getElementById("score").textContent=0;
+ document.getElementById("hud").classList.remove("hidden");
+ document.getElementById("mobileHelp").classList.remove("hidden");
+ show("menu");document.getElementById("menu").classList.add("hidden");
+ document.getElementById("gameOver").classList.add("hidden");
+ document.getElementById("pausePanel").classList.add("hidden");
+ data.totalGames++;save();
+}
+function flap(){
+ if(state==="playing"){player.vy=-6.3;playTone(520);}
+}
+function pauseGame(){if(state!=="playing")return;state="paused";show("pausePanel");}
+function resumeGame(){state="playing";document.getElementById("pausePanel").classList.add("hidden");}
+function playTone(freq){
+ if(!data.sound)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;const a=new AC();const o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.07);o.onended=()=>a.close();}catch(e){}
 }
 function endGame(){
- if(ended)return;ended=true;state="over";stopMusic();
- tone(120,.35,"sawtooth",.06);vibrate();
- if(score>best){
- best=score;localStorage.setItem("sv21_best",best);
- localStorage.setItem("sv_best",best);
+ if(state!=="playing")return;
+ state="over";
+ data.best=Math.max(data.best,score);
+ data.scores.push(score);data.scores=data.scores.sort((a,b)=>b-a).slice(0,20);
+ skins.forEach((s,i)=>{if(data.best>=s.unlock&&!data.unlockedSkins.includes(i))data.unlockedSkins.push(i);});
+ backgrounds.forEach((b,i)=>{if(data.best>=b.unlock&&!data.unlockedBgs.includes(i))data.unlockedBgs.push(i);});
+ save();
+ document.getElementById("finalScore").textContent="SCORE: "+score;
+ document.getElementById("recordText").textContent=score>=data.best?"NEW BEST SCORE!":"BEST SCORE: "+data.best;
+ show("gameOver");
+ playTone(130);
+}
+function addGate(){
+ const gap=Math.max(145,H*.27-score*.35);
+ const top=100+Math.random()*(H-gap-200);
+ gates.push({x:W+50,top,bottom:top+gap,passed:false});
+ if(Math.random()<.75)gems.push({x:W+W*.5,y:top+gap/2,r:9,taken:false});
+}
+function collisionGate(g){
+ const x=player.x,y=player.y,r=player.r;
+ return x+r>g.x&&x-r<g.x+55&&(y-r<g.top||y+r>g.bottom);
+}
+function update(dt){
+ if(state!=="playing")return;
+ frame+=dt;
+ const factor=dt/16.67;
+ speed=3+Math.min(score*.035,3);
+ if(boost>0){boost-=dt; }
+ player.vy+=.32*factor;
+ player.y+=player.vy*factor;
+ if(player.y<0||player.y>H) return endGame();
+
+ spawn+=dt;
+ if(spawn>1450){addGate();spawn=0;}
+ for(const g of gates){
+ g.x-=(boost>0?speed*1.5:speed)*factor;
+ if(!g.passed&&g.x+55<player.x){g.passed=true;score++;document.getElementById("score").textContent=score;playTone(740);}
+ if(collisionGate(g)){
+ if(shield>0){shield=0;g.x=-100;toast("SHIELD ACTIVATED");}
+ else return endGame();
  }
- $("finalScore").textContent=score;
- $("finalBest").textContent=best;
- $("runGems").textContent=runGems;
- $("resultText").textContent=score>=50?"LEGENDARY PILOT!":score>=25?"ELITE PILOT!":score>=10?"GREAT FLIGHT!":"KEEP PRACTICING!";
- $("hud").style.display="none";$("tip").style.display="none";
- show("over");
+ }
+ gates=gates.filter(g=>g.x>-80);
+ for(const gem of gems){
+ gem.x-=speed*factor;
+ if(!gem.taken&&Math.hypot(player.x-gem.x,player.y-gem.y)<player.r+gem.r){
+ gem.taken=true;data.gems+=1;document.getElementById("gems").textContent=data.gems;playTone(900);
+ }
+ }
+ gems=gems.filter(g=>g.x>-30&&!g.taken);
 }
-function renderSkins(){
- $("skinList").innerHTML="";
- skins.forEach((s,i)=>{
- let el=document.createElement("button");
- el.className="skin"+(selectedSkin===i?" selected":"");
- el.innerHTML='<span style="font-size:23px;color:'+s.color+'">◆</span><br>'+s.name+'<br>'+(unlocked.includes(i)?"UNLOCKED":"SCORE "+s.unlock);
- el.onclick=()=>{
- if(!unlocked.includes(i)){toast("REACH SCORE "+s.unlock+" TO UNLOCK");return;}
- selectedSkin=i;localStorage.setItem("sv_skin",i);
- renderSkins();tone(600,.1);
- };
- $("skinList").appendChild(el);
+function draw(){
+ const bg=backgrounds[data.selectedBg]||backgrounds[0];
+ ctx.fillStyle=bg.color;ctx.fillRect(0,0,W,H);
+ const gradient=ctx.createRadialGradient(W*.7,H*.35,10,W*.7,H*.35,H*.8);
+ gradient.addColorStop(0,"#103d5544");gradient.addColorStop(1,"transparent");
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+ stars.forEach(s=>{
+ s.x-=s.v*(state==="playing"?1.5:.4);
+ if(s.x<0){s.x=W;s.y=Math.random()*H;}
+ ctx.fillStyle="#b8edff";ctx.globalAlpha=.3+Math.sin(frame/400+s.x)*.3;
+ ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+ });ctx.globalAlpha=1;
+ if(state==="playing"||state==="over"||state==="paused"){
+ gates.forEach(g=>{
+ ctx.shadowBlur=18;ctx.shadowColor="#00ffc0";
+ const grad=ctx.createLinearGradient(g.x,0,g.x+55,0);
+ grad.addColorStop(0,"#007d65");grad.addColorStop(.5,"#00ffc0");grad.addColorStop(1,"#007d65");
+ ctx.fillStyle=grad;
+ ctx.fillRect(g.x,0,55,g.top);
+ ctx.fillRect(g.x,g.bottom,55,H-g.bottom);
+ ctx.shadowBlur=0;
+ ctx.fillStyle="#aaffee";
+ ctx.fillRect(g.x-5,g.top-12,65,12);
+ ctx.fillRect(g.x-5,g.bottom,65,12);
  });
- $("skinInfo").textContent="SELECTED: "+skins[selectedSkin].name;
+ gems.forEach(g=>{
+ ctx.fillStyle="#ffd447";ctx.shadowBlur=15;ctx.shadowColor="#ffd447";
+ ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ });
+ if(player){
+ const s=skins[data.selectedSkin]||skins[0];
+ ctx.save();ctx.translate(player.x,player.y);
+ ctx.fillStyle=s.color;ctx.shadowBlur=20;ctx.shadowColor=s.color;
+ ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-15,-12);ctx.lineTo(-9,0);ctx.lineTo(-15,12);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-2,0,4,0,Math.PI*2);ctx.fill();
+ if(shield>0){ctx.strokeStyle="#00eaff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.stroke();}
+ ctx.restore();ctx.shadowBlur=0;
+ }
+ }
 }
-function updateMissions(){
- $("a1").textContent=best>=0?"UNLOCKED":"LOCKED";
- $("a10").textContent=best>=10?"UNLOCKED":"LOCKED";
- $("a25").textContent=best>=25?"UNLOCKED":"LOCKED";
- $("a50").textContent=best>=50?"UNLOCKED":"LOCKED";
- $("aGems").textContent=totalGems>=10?"UNLOCKED":"LOCKED";
- $("dailyStatus").textContent=dailyDone?"COMPLETED":"NOT COMPLETED";
+function loop(t){
+ const dt=Math.min(t-lastTime||16,40);lastTime=t;
+ update(dt);draw();requestAnimationFrame(loop);
 }
-updateMenu();
-show("loading");
-setTimeout(()=>show("menu"),1200);
+requestAnimationFrame(loop);
+
+canvas.addEventListener("pointerdown",e=>{if(state==="playing")flap();});
+addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();if(state==="playing")flap();else if(state==="menu")startGame();}
+ if(e.code==="Escape"){if(state==="playing")pauseGame();else if(state==="paused")resumeGame();}
+});
+let lastPause=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pauseGame();});
+updateStats();
 </script>
 </body>
 </html>
