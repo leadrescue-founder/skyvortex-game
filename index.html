@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +12,7 @@ button{background:#071e27;color:#00ffc0;border:1px solid #00ffc0;border-radius:1
 button:disabled{opacity:.4}
 button:active{transform:scale(.96)}
 canvas{width:100vw;height:100dvh;display:block;touch-action:none}
-.panel{position:absolute;inset:0;background:#020611eF;display:flex;align-items:center;justify-content:center;padding:12px}
+.panel{position:absolute;inset:0;background:#020611ef;display:flex;align-items:center;justify-content:center;padding:12px}
 .box{width:min(94vw,450px);max-height:88dvh;overflow:auto;text-align:center;padding:22px;background:linear-gradient(145deg,#0a1c2c,#030913);border:1px solid #00ffc0;border-radius:22px;box-shadow:0 0 30px #00ffc033}
 h1{font-size:29px;color:#00ffc0;text-shadow:0 0 15px #00ffc0}
 h2{color:#00eaff}
@@ -25,7 +24,7 @@ p{color:#a9c5d1}
 #hud{position:absolute;top:10px;left:0;width:100%;display:flex;justify-content:space-around;pointer-events:none}
 #hud span{padding:8px;background:#041b24dd;border:1px solid #00ffc0;border-radius:9px;font-size:13px}
 #help{position:absolute;bottom:10px;width:100%;text-align:center;color:#8baab9;font-size:12px;pointer-events:none}
-#toast{position:absolute;bottom:35px;left:50%;transform:translateX(-50%);background:#064434;border:1px solid #00ffc0;padding:12px;border-radius:12px;display:none;white-space:nowrap}
+#toast{position:absolute;bottom:35px;left:50%;transform:translateX(-50%);background:#064434;border:1px solid #00ffc0;padding:12px;border-radius:12px;display:none;white-space:nowrap;z-index:10}
 input{max-width:100%;color:white}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -33,231 +32,214 @@ input{max-width:100%;color:white}
 <body>
 <canvas id="game"></canvas>
 <div id="hud" class="hidden">
-<span>SCORE: <b id="score">0</b></span>
-<span>BEST: <b id="best">0</b></span>
-<span>GEMS: <b id="gems">0</b></span>
+<span>SCORE: <b id="score">0</b></span><span>BEST: <b id="best">0</b></span><span>GEMS: <b id="gems">0</b></span>
 </div>
 <div id="help" class="hidden">TAP TO FLY • AVOID ENEMIES AND ENERGY GATES</div>
 
-<div id="menu" class="panel">
-<div class="box">
-<h1>SKYVORTEX 2.3</h1>
-<h2>LEGENDARY EDITION</h2>
-<p>ENTER THE GALAXY. BECOME A LEGEND.</p>
+<div id="menu" class="panel"><div class="box">
+<h1>SKYVORTEX 2.3</h1><h2>LEGENDARY EDITION</h2><p>ENTER THE GALAXY. BECOME A LEGEND.</p>
 <div class="menu">
-<button onclick="startGame()">▶ PLAY</button>
-<button onclick="openPage('skins')">🚀 SPACESHIPS</button>
-<button onclick="openPage('backgrounds')">🌌 BACKGROUNDS</button>
-<button onclick="openPage('rewards')">🎁 DAILY REWARDS</button>
-<button onclick="openPage('wheel')">🎡 DAILY SPIN</button>
-<button onclick="openPage('leaderboard')">🏆 LEADERBOARD</button>
-<button onclick="openPage('achievements')">🥇 ACHIEVEMENTS</button>
-<button onclick="openPage('missions')">🎯 MISSIONS</button>
+<button onclick="startGame()">▶ PLAY</button><button onclick="openPage('skins')">🚀 SPACESHIPS</button>
+<button onclick="openPage('backgrounds')">🌌 BACKGROUNDS</button><button onclick="openPage('rewards')">🎁 DAILY REWARDS</button>
+<button onclick="openPage('wheel')">🎡 DAILY SPIN</button><button onclick="openPage('leaderboard')">🏆 LEADERBOARD</button>
+<button onclick="openPage('achievements')">🥇 ACHIEVEMENTS</button><button onclick="openPage('missions')">🎯 MISSIONS</button>
 <button onclick="openPage('settings')">⚙ SETTINGS</button>
-</div>
-<p id="stats"></p>
-</div>
-</div>
+</div><p id="stats"></p>
+</div></div>
 
-<div id="sub" class="panel hidden">
-<div class="box">
-<h2 id="pageTitle">MENU</h2>
-<div id="pageContent"></div>
-<button onclick="showMenu()">BACK</button>
-</div>
-</div>
+<div id="sub" class="panel hidden"><div class="box">
+<h2 id="pageTitle">MENU</h2><div id="pageContent"></div><button onclick="showMenu()">BACK</button>
+</div></div>
 
-<div id="over" class="panel hidden">
-<div class="box">
-<h1>GAME OVER</h1>
-<h2 id="finalScore">SCORE: 0</h2>
-<p id="record"></p>
-<button onclick="startGame()">PLAY AGAIN</button>
-<button onclick="showMenu()">MAIN MENU</button>
-</div>
-</div>
+<div id="over" class="panel hidden"><div class="box">
+<h1>GAME OVER</h1><h2 id="finalScore">SCORE: 0</h2><p id="record"></p>
+<button onclick="startGame()">PLAY AGAIN</button><button onclick="showMenu()">MAIN MENU</button>
+</div></div>
 
-<div id="pause" class="panel hidden">
-<div class="box">
-<h1>PAUSED</h1>
-<button onclick="resumeGame()">RESUME</button>
-<button onclick="showMenu()">MAIN MENU</button>
-</div>
-</div>
+<div id="pause" class="panel hidden"><div class="box">
+<h1>PAUSED</h1><button onclick="resumeGame()">RESUME</button><button onclick="showMenu()">MAIN MENU</button>
+</div></div>
 <div id="toast"></div>
 
 <script>
 "use strict";
 
+/* SUPABASE SETUP
+   Paste your Supabase Project URL and Publishable key below.
+   NEVER put a Supabase Secret key in this browser file.
+*/
+const SUPABASE_URL = "https://dnhvrdyxntofcpubrsah.supabase.co";
+const SUPABASE_ANON_KEY = sb_publishable_Xul9mg90xwA7hVwseAcz_Q_1N0uxc0C
+let supabaseClient = null;
+let supabaseReady = false;
+
+try {
+  if (window.supabase && SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabaseReady = true;
+  }
+} catch (e) {
+  console.error("Supabase setup failed:", e);
+}
+
+const PLAYER_NAME = "NOVA X";
+function makePlayerId() {
+  let id = localStorage.getItem("sv_player_id");
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "sv-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    localStorage.setItem("sv_player_id", id);
+  }
+  return id;
+}
+const PLAYER_ID = makePlayerId();
+
+async function submitGlobalScore(value) {
+  if (!supabaseReady) {
+    console.warn("Global leaderboard is not configured. Add your Publishable key.");
+    return;
+  }
+  const { error } = await supabaseClient.from("leaderboard").upsert({
+    player_id: PLAYER_ID,
+    player_name: PLAYER_NAME,
+    score: Math.max(0, Math.floor(Number(value) || 0))
+  }, { onConflict: "player_id" });
+  if (error) console.error("Score upload failed:", error.message);
+}
+
+async function getGlobalScores() {
+  if (!supabaseReady) throw new Error("SUPABASE_NOT_CONFIGURED");
+  const { data, error } = await supabaseClient
+    .from("leaderboard")
+    .select("player_name, score")
+    .order("score", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data || [];
+}
+
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 let W,H,D;
 function resize(){
- D=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=W*D;canvas.height=H*D;
- ctx.setTransform(D,0,0,D,0,0);
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);
 }
 addEventListener("resize",resize);resize();
 
 const defaults={
  best:0,gems:0,totalGames:0,selectedSkin:0,selectedBg:0,
- unlockedSkins:[0],unlockedBgs:[0],sound:true,
- dailyDate:"",dailyStreak:0,wheelDate:"",
- achievements:[],scores:[]
+ unlockedSkins:[0],unlockedBgs:[0],sound:true,dailyDate:"",dailyStreak:0,
+ wheelDate:"",achievements:[],scores:[]
 };
-
 let data;
 try{
  const old=JSON.parse(localStorage.getItem("sv22_save")||"{}");
  data={...defaults,...old};
 }catch(e){data={...defaults};}
-
-data.best=Math.max(data.best||0,
- Number(localStorage.getItem("sv21_best")||0),
- Number(localStorage.getItem("sv_best")||0));
-
+data.best=Math.max(Number(data.best)||0,Number(localStorage.getItem("sv21_best")||0),Number(localStorage.getItem("sv_best")||0));
 function save(){
  try{localStorage.setItem("sv22_save",JSON.stringify(data));}
  catch(e){toast("SAVE ERROR");}
  updateStats();
 }
 function updateStats(){
- document.getElementById("stats").textContent=
- "BEST: "+data.best+" • GEMS: "+data.gems+" • GAMES: "+data.totalGames;
+ document.getElementById("stats").textContent="BEST: "+data.best+" • GEMS: "+data.gems+" • GAMES: "+data.totalGames;
  document.getElementById("best").textContent=data.best;
  document.getElementById("gems").textContent=data.gems;
 }
 updateStats();
 
 const skins=[
- ["EMERALD PILOT","#00ff9d",0],
- ["CYAN BLAZE","#00eaff",10],
- ["ELECTRIC BLUE","#388bff",25],
- ["SOLAR GOLD","#ffd447",50],
- ["MAGENTA NOVA","#ff42dd",100],
- ["CRIMSON STAR","#ff465f",150],
- ["GALAXY PURPLE","#a66bff",200],
- ["ICE PHOENIX","#b8f5ff",300]
+ ["EMERALD PILOT","#00ff9d",0],["CYAN BLAZE","#00eaff",10],["ELECTRIC BLUE","#388bff",25],
+ ["SOLAR GOLD","#ffd447",50],["MAGENTA NOVA","#ff42dd",100],["CRIMSON STAR","#ff465f",150],
+ ["GALAXY PURPLE","#a66bff",200],["ICE PHOENIX","#b8f5ff",300]
 ];
 const bgs=[
- ["DEEP SPACE","#020611",0],
- ["NEBULA BLUE","#06152c",20],
- ["PURPLE GALAXY","#170b2e",40],
- ["SOLAR STORM","#25130a",75],
- ["EMERALD NEBULA","#03221b",120]
+ ["DEEP SPACE","#020611",0],["NEBULA BLUE","#06152c",20],["PURPLE GALAXY","#170b2e",40],
+ ["SOLAR STORM","#25130a",75],["EMERALD NEBULA","#03221b",120]
 ];
 
-let state="menu",score=0,player=null;
-let gates=[],gems=[],enemies=[],powerups=[],stars=[];
-let frame=0,spawn=0,speed=3,shield=0,boost=0;
-let lastTime=0;
+let state="menu",score=0,player=null,gates=[],gems=[],enemies=[],powerups=[],stars=[];
+let frame=0,spawn=0,speed=3,shield=0,boost=0,lastTime=0;
 
 function toast(msg){
- let el=document.getElementById("toast");
- el.textContent=msg;el.style.display="block";
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>el.style.display="none",1900);
+ const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",1900);
 }
 function show(id){
  document.querySelectorAll(".panel").forEach(x=>x.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
 }
 function showMenu(){
- state="menu";show("menu");
- document.getElementById("hud").classList.add("hidden");
- document.getElementById("help").classList.add("hidden");
- save();
+ state="menu";show("menu");document.getElementById("hud").classList.add("hidden");
+ document.getElementById("help").classList.add("hidden");save();
 }
 function openPage(page){
- const title=document.getElementById("pageTitle");
- const content=document.getElementById("pageContent");
- content.innerHTML="";
- const add=x=>content.insertAdjacentHTML("beforeend",x);
+ const title=document.getElementById("pageTitle"),content=document.getElementById("pageContent");
+ content.innerHTML="";const add=x=>content.insertAdjacentHTML("beforeend",x);
 
  if(page==="skins"){
- title.textContent="SPACESHIP HANGAR";
- skins.forEach((s,i)=>{
- const ok=data.best>=s[2]||data.unlockedSkins.includes(i);
- add(`<div class="item"><h3 style="color:${s[1]}">${s[0]}</h3>
- <p>UNLOCK SCORE: ${s[2]}</p>
- <p>${ok?"UNLOCKED":"LOCKED"}</p>
- <button ${ok?"":"disabled"} onclick="selectSkin(${i})">${data.selectedSkin===i?"SELECTED":"SELECT"}</button></div>`);
- });
+  title.textContent="SPACESHIP HANGAR";
+  skins.forEach((s,i)=>{
+   const ok=data.best>=s[2]||data.unlockedSkins.includes(i);
+   add(`<div class="item"><h3 style="color:${s[1]}">${s[0]}</h3><p>UNLOCK SCORE: ${s[2]}</p><p>${ok?"UNLOCKED":"LOCKED"}</p><button ${ok?"":"disabled"} onclick="selectSkin(${i})">${data.selectedSkin===i?"SELECTED":"SELECT"}</button></div>`);
+  });
  }
-
  if(page==="backgrounds"){
- title.textContent="GALAXY WORLDS";
- bgs.forEach((b,i)=>{
- const ok=data.best>=b[2]||data.unlockedBgs.includes(i);
- add(`<div class="item" style="background:${b[1]}"><h3>${b[0]}</h3>
- <p>UNLOCK SCORE: ${b[2]}</p>
- <p>${ok?"UNLOCKED":"LOCKED"}</p>
- <button ${ok?"":"disabled"} onclick="selectBg(${i})">${data.selectedBg===i?"SELECTED":"SELECT"}</button></div>`);
- });
+  title.textContent="GALAXY WORLDS";
+  bgs.forEach((b,i)=>{
+   const ok=data.best>=b[2]||data.unlockedBgs.includes(i);
+   add(`<div class="item" style="background:${b[1]}"><h3>${b[0]}</h3><p>UNLOCK SCORE: ${b[2]}</p><p>${ok?"UNLOCKED":"LOCKED"}</p><button ${ok?"":"disabled"} onclick="selectBg(${i})">${data.selectedBg===i?"SELECTED":"SELECT"}</button></div>`);
+  });
  }
-
  if(page==="rewards"){
- title.textContent="DAILY REWARDS";
- let today=new Date().toDateString();
- let claimed=data.dailyDate===today;
- let reward=50+Math.min(data.dailyStreak,6)*25;
- add(`<div class="item"><h3>DAILY LOGIN BONUS</h3>
- <p>STREAK: ${data.dailyStreak} DAYS</p>
- <p>REWARD: ${reward} GEMS</p>
- <button ${claimed?"disabled":""} onclick="claimReward()">${claimed?"ALREADY CLAIMED":"CLAIM REWARD"}</button></div>`);
+  title.textContent="DAILY REWARDS";const today=new Date().toDateString(),claimed=data.dailyDate===today;
+  const reward=50+Math.min(data.dailyStreak,6)*25;
+  add(`<div class="item"><h3>DAILY LOGIN BONUS</h3><p>STREAK: ${data.dailyStreak} DAYS</p><p>REWARD: ${reward} GEMS</p><button ${claimed?"disabled":""} onclick="claimReward()">${claimed?"ALREADY CLAIMED":"CLAIM REWARD"}</button></div>`);
  }
-
  if(page==="wheel"){
- title.textContent="DAILY SPIN WHEEL";
- let used=data.wheelDate===new Date().toDateString();
- add(`<div class="item"><div style="font-size:65px">🎡</div>
- <h3>LUCKY GALAXY SPIN</h3>
- <p>WIN 10, 25, 50, 100 OR 200 GEMS!</p>
- <button ${used?"disabled":""} onclick="spinWheel()">${used?"ALREADY USED TODAY":"SPIN NOW"}</button>
- <h2 id="spinResult"></h2></div>`);
+  title.textContent="DAILY SPIN WHEEL";const used=data.wheelDate===new Date().toDateString();
+  add(`<div class="item"><div style="font-size:65px">🎡</div><h3>LUCKY GALAXY SPIN</h3><p>WIN 10, 25, 50, 100 OR 200 GEMS!</p><button ${used?"disabled":""} onclick="spinWheel()">${used?"ALREADY USED TODAY":"SPIN NOW"}</button><h2 id="spinResult"></h2></div>`);
  }
-
  if(page==="leaderboard"){
- title.textContent="LOCAL LEADERBOARD";
- add("<p>TOP SCORES ON THIS DEVICE</p>");
- let scores=[...data.scores].sort((a,b)=>b-a).slice(0,10);
- if(!scores.length)add("<p>NO SCORES YET</p>");
- scores.forEach((s,i)=>add(`<div class="item">#${i+1} • SCORE: ${s}</div>`));
- add("<p>ONLINE GLOBAL RANKING IS NOT ENABLED.</p>");
+  title.textContent="GLOBAL LEADERBOARD";
+  add("<p>TOP 100 PILOTS WORLDWIDE</p><div id='globalScores'><p>LOADING GLOBAL SCORES...</p></div>");
+  getGlobalScores().then(rows=>{
+   const target=document.getElementById("globalScores");if(!target)return;
+   target.innerHTML="";
+   if(!rows.length){target.textContent="NO GLOBAL SCORES YET";return;}
+   rows.forEach((row,i)=>{
+    const div=document.createElement("div");div.className="item";
+    div.textContent="#"+(i+1)+" • "+row.player_name+" • SCORE: "+row.score;
+    target.appendChild(div);
+   });
+  }).catch(err=>{
+   const target=document.getElementById("globalScores");if(!target)return;
+   target.textContent=err.message==="SUPABASE_NOT_CONFIGURED"
+    ?"ONLINE LEADERBOARD SETUP REQUIRED. ADD YOUR PUBLISHABLE KEY."
+    :"COULD NOT LOAD GLOBAL SCORES. CHECK CONNECTION OR SUPABASE POLICIES.";
+   console.error("Leaderboard load failed:",err);
+  });
  }
-
  if(page==="achievements"){
- title.textContent="ACHIEVEMENTS";
- const list=[
- ["FIRST FLIGHT","Play your first game",data.totalGames>=1],
- ["SCORE 10","Reach 10 points",data.best>=10],
- ["SCORE 50","Reach 50 points",data.best>=50],
- ["SCORE 100","Reach 100 points",data.best>=100],
- ["GEM COLLECTOR","Collect 100 gems",data.gems>=100],
- ["VETERAN PILOT","Play 20 games",data.totalGames>=20],
- ["LEGENDARY PILOT","Reach 200 points",data.best>=200]
- ];
- list.forEach(a=>add(`<div class="item"><h3>${a[0]}</h3><p>${a[1]}</p><p>${a[2]?"✓ UNLOCKED":"LOCKED"}</p></div>`));
+  title.textContent="ACHIEVEMENTS";
+  const list=[["FIRST FLIGHT","Play your first game",data.totalGames>=1],["SCORE 10","Reach 10 points",data.best>=10],["SCORE 50","Reach 50 points",data.best>=50],["SCORE 100","Reach 100 points",data.best>=100],["GEM COLLECTOR","Collect 100 gems",data.gems>=100],["VETERAN PILOT","Play 20 games",data.totalGames>=20],["LEGENDARY PILOT","Reach 200 points",data.best>=200]];
+  list.forEach(a=>add(`<div class="item"><h3>${a[0]}</h3><p>${a[1]}</p><p>${a[2]?"✓ UNLOCKED":"LOCKED"}</p></div>`));
  }
-
  if(page==="missions"){
- title.textContent="PILOT MISSIONS";
- const missions=[
- ["SCORE RUN","Reach 10 points",score>=10||data.best>=10],
- ["GEM HUNTER","Collect 10 gems",data.gems>=10],
- ["SPACE VETERAN","Play 5 games",data.totalGames>=5],
- ["GALAXY LEGEND","Reach 50 points",data.best>=50]
- ];
- missions.forEach(m=>add(`<div class="item"><h3>${m[0]}</h3><p>${m[1]}</p><p>${m[2]?"✓ COMPLETED":"IN PROGRESS"}</p></div>`));
+  title.textContent="PILOT MISSIONS";
+  const missions=[["SCORE RUN","Reach 10 points",score>=10||data.best>=10],["GEM HUNTER","Collect 10 gems",data.gems>=10],["SPACE VETERAN","Play 5 games",data.totalGames>=5],["GALAXY LEGEND","Reach 50 points",data.best>=50]];
+  missions.forEach(m=>add(`<div class="item"><h3>${m[0]}</h3><p>${m[1]}</p><p>${m[2]?"✓ COMPLETED":"IN PROGRESS"}</p></div>`));
  }
-
  if(page==="settings"){
- title.textContent="GAME SETTINGS";
- add(`<div class="item"><p>SOUND: ${data.sound?"ON":"OFF"}</p><button onclick="toggleSound()">TOGGLE SOUND</button></div>`);
- add(`<div class="item"><p>BACKUP YOUR GAME PROGRESS</p><button onclick="exportSave()">EXPORT SAVE</button></div>`);
- add(`<div class="item"><p>RESTORE YOUR BACKUP</p><input type="file" id="saveFile" accept=".json"><button onclick="importSave()">IMPORT SAVE</button></div>`);
- add(`<div class="item"><p>RESET ALL GAME DATA</p><button onclick="resetSave()">RESET DATA</button></div>`);
+  title.textContent="GAME SETTINGS";
+  add(`<div class="item"><p>SOUND: ${data.sound?"ON":"OFF"}</p><button onclick="toggleSound()">TOGGLE SOUND</button></div>`);
+  add(`<div class="item"><p>BACKUP YOUR GAME PROGRESS</p><button onclick="exportSave()">EXPORT SAVE</button></div>`);
+  add(`<div class="item"><p>RESTORE YOUR BACKUP</p><input type="file" id="saveFile" accept=".json"><button onclick="importSave()">IMPORT SAVE</button></div>`);
+  add(`<div class="item"><p>RESET ALL GAME DATA</p><button onclick="resetSave()">RESET DATA</button></div>`);
  }
  show("sub");
 }
@@ -271,246 +253,141 @@ function selectBg(i){
  data.selectedBg=i;save();toast("BACKGROUND SELECTED");openPage("backgrounds");
 }
 function claimReward(){
- let today=new Date().toDateString();
- if(data.dailyDate===today)return;
- let yesterday=new Date(Date.now()-86400000).toDateString();
+ const today=new Date().toDateString();if(data.dailyDate===today)return;
+ const yesterday=new Date(Date.now()-86400000).toDateString();
  data.dailyStreak=data.dailyDate===yesterday?data.dailyStreak+1:1;
- let reward=50+Math.min(data.dailyStreak-1,6)*25;
- data.gems+=reward;data.dailyDate=today;save();
- toast("+"+reward+" GEMS");openPage("rewards");
+ const reward=50+Math.min(data.dailyStreak-1,6)*25;
+ data.gems+=reward;data.dailyDate=today;save();toast("+"+reward+" GEMS");openPage("rewards");
 }
 function spinWheel(){
  if(data.wheelDate===new Date().toDateString())return;
- const prizes=[10,25,50,100,200];
- const reward=prizes[Math.floor(Math.random()*prizes.length)];
+ const prizes=[10,25,50,100,200],reward=prizes[Math.floor(Math.random()*prizes.length)];
  data.gems+=reward;data.wheelDate=new Date().toDateString();save();
- document.getElementById("spinResult").textContent="YOU WON "+reward+" GEMS!";
- playTone(850);
- openPage("wheel");
+ playTone(850);openPage("wheel");
+ const result=document.getElementById("spinResult");if(result)result.textContent="YOU WON "+reward+" GEMS!";
 }
 function toggleSound(){data.sound=!data.sound;save();openPage("settings");}
 function exportSave(){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="skyvortex-2.3-save.json";a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="skyvortex-2.3-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function importSave(){
- const file=document.getElementById("saveFile").files[0];
- if(!file)return toast("SELECT A SAVE FILE");
+ const file=document.getElementById("saveFile").files[0];if(!file)return toast("SELECT A SAVE FILE");
  const reader=new FileReader();
  reader.onload=()=>{
- try{
- let imported=JSON.parse(reader.result);
- if(!imported||typeof imported!=="object"||Array.isArray(imported))throw Error();
- data={...defaults,...imported};
- data.best=Math.max(0,Number(data.best)||0);
- data.gems=Math.max(0,Number(data.gems)||0);
- save();toast("SAVE RESTORED");openPage("settings");
- }catch(e){toast("INVALID SAVE FILE");}
+  try{
+   const imported=JSON.parse(reader.result);if(!imported||typeof imported!=="object"||Array.isArray(imported))throw Error();
+   data={...defaults,...imported};data.best=Math.max(0,Number(data.best)||0);data.gems=Math.max(0,Number(data.gems)||0);
+   save();toast("SAVE RESTORED");openPage("settings");
+  }catch(e){toast("INVALID SAVE FILE");}
  };
  reader.readAsText(file);
 }
 function resetSave(){
  if(!confirm("Delete all game progress?"))return;
- localStorage.removeItem("sv22_save");data={...defaults};save();
- toast("DATA RESET");openPage("settings");
+ localStorage.removeItem("sv22_save");data={...defaults};save();toast("DATA RESET");openPage("settings");
 }
 
 function initStars(){
- stars=Array.from({length:110},()=>({
- x:Math.random()*W,y:Math.random()*H,
- r:Math.random()*1.8+.3,v:Math.random()*1.3+.3
- }));
+ stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.3,v:Math.random()*1.3+.3}));
 }
 initStars();
 
 function startGame(){
- score=0;frame=0;spawn=0;speed=3;shield=0;boost=0;
- gates=[];gems=[];enemies=[];powerups=[];
- player={x:W*.25,y:H*.45,vy:0,r:15};
- state="playing";data.totalGames++;save();
- document.getElementById("score").textContent="0";
- document.getElementById("hud").classList.remove("hidden");
- document.getElementById("help").classList.remove("hidden");
- document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+ score=0;frame=0;spawn=0;speed=3;shield=0;boost=0;gates=[];gems=[];enemies=[];powerups=[];
+ player={x:W*.25,y:H*.45,vy:0,r:15};state="playing";data.totalGames++;save();
+ document.getElementById("score").textContent="0";document.getElementById("hud").classList.remove("hidden");
+ document.getElementById("help").classList.remove("hidden");document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
 }
-function flap(){
- if(state!=="playing")return;
- player.vy=-6.4;playTone(520);
-}
-function pauseGame(){
- if(state!=="playing")return;
- state="paused";show("pause");
-}
-function resumeGame(){
- state="playing";document.getElementById("pause").classList.add("hidden");
-}
+function flap(){if(state!=="playing")return;player.vy=-6.4;playTone(520);}
+function pauseGame(){if(state!=="playing")return;state="paused";show("pause");}
+function resumeGame(){state="playing";document.getElementById("pause").classList.add("hidden");}
 function playTone(freq){
  if(!data.sound)return;
- try{
- const AC=window.AudioContext||window.webkitAudioContext;
- const a=new AC(),o=a.createOscillator(),g=a.createGain();
- o.frequency.value=freq;g.gain.value=.035;
- o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.08);
- o.onended=()=>a.close();
- }catch(e){}
+ try{const AC=window.AudioContext||window.webkitAudioContext,a=new AC(),o=a.createOscillator(),g=a.createGain();
+ o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.08);o.onended=()=>a.close();}catch(e){}
 }
 function endGame(){
- if(state!=="playing")return;
- state="over";
- const old=data.best;
- data.best=Math.max(data.best,score);
- data.scores.push(score);
- data.scores=data.scores.sort((a,b)=>b-a).slice(0,20);
+ if(state!=="playing")return;state="over";const old=data.best;data.best=Math.max(data.best,score);
+ data.scores.push(score);data.scores=data.scores.sort((a,b)=>b-a).slice(0,20);
  skins.forEach((s,i)=>{if(data.best>=s[2]&&!data.unlockedSkins.includes(i))data.unlockedSkins.push(i);});
  bgs.forEach((b,i)=>{if(data.best>=b[2]&&!data.unlockedBgs.includes(i))data.unlockedBgs.push(i);});
  save();
+ submitGlobalScore(score);
  document.getElementById("finalScore").textContent="SCORE: "+score;
  document.getElementById("record").textContent=score>old?"NEW BEST SCORE!":"BEST SCORE: "+data.best;
  show("over");playTone(140);
 }
 function addGate(){
- let gap=Math.max(150,H*.29-score*.3);
- let top=90+Math.random()*Math.max(10,H-gap-180);
+ const gap=Math.max(150,H*.29-score*.3),top=90+Math.random()*Math.max(10,H-gap-180);
  gates.push({x:W+50,top,bottom:top+gap,passed:false});
  if(Math.random()<.85)gems.push({x:W+50+W*.45,y:top+gap/2,r:9});
  if(Math.random()<.24)enemies.push({x:W+90,y:Math.random()*(H-100)+50,r:13,phase:Math.random()*6});
  if(Math.random()<.22)powerups.push({x:W+150,y:Math.random()*(H-120)+60,type:Math.random()<.5?"shield":"boost",r:12});
 }
 function hitGate(g){
- let p=player;
- return p.x+p.r>g.x&&p.x-p.r<g.x+55&&(p.y-p.r<g.top||p.y+p.r>g.bottom);
+ const p=player;return p.x+p.r>g.x&&p.x-p.r<g.x+55&&(p.y-p.r<g.top||p.y+p.r>g.bottom);
 }
 function update(dt){
- if(state!=="playing")return;
- let f=dt/16.67;frame+=dt;
- speed=3+Math.min(score*.035,3);
- if(boost>0)boost-=dt;
- player.vy+=.32*f;player.y+=player.vy*f;
- if(player.y<0||player.y>H)return endGame();
- spawn+=dt;
- if(spawn>1450){addGate();spawn=0;}
-
- for(let g of gates){
- g.x-=speed*(boost>0?1.5:1)*f;
- if(!g.passed&&g.x+55<player.x){
- g.passed=true;score++;
- document.getElementById("score").textContent=score;playTone(740);
- }
- if(hitGate(g)){
- if(shield>0){shield=0;g.x=-100;toast("SHIELD ACTIVATED");}
- else return endGame();
- }
+ if(state!=="playing")return;const f=dt/16.67;frame+=dt;speed=3+Math.min(score*.035,3);if(boost>0)boost-=dt;
+ player.vy+=.32*f;player.y+=player.vy*f;if(player.y<0||player.y>H)return endGame();
+ spawn+=dt;if(spawn>1450){addGate();spawn=0;}
+ for(const g of gates){
+  g.x-=speed*(boost>0?1.5:1)*f;
+  if(!g.passed&&g.x+55<player.x){g.passed=true;score++;document.getElementById("score").textContent=score;playTone(740);}
+  if(hitGate(g)){if(shield>0){shield=0;g.x=-100;toast("SHIELD ACTIVATED");}else return endGame();}
  }
  gates=gates.filter(g=>g.x>-80);
-
- for(let g of gems){
- g.x-=speed*f;
- if(Math.hypot(player.x-g.x,player.y-g.y)<player.r+g.r){
- g.taken=true;data.gems++;document.getElementById("gems").textContent=data.gems;
- playTone(950);
- }
- }
+ for(const g of gems){g.x-=speed*f;if(Math.hypot(player.x-g.x,player.y-g.y)<player.r+g.r){g.taken=true;data.gems++;document.getElementById("gems").textContent=data.gems;playTone(950);}}
  gems=gems.filter(g=>g.x>-30&&!g.taken);
-
- for(let e of enemies){
- e.x-=speed*1.15*f;e.y+=Math.sin(frame/180+e.phase)*1.2*f;
- if(Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r){
- if(shield>0){shield=0;e.x=-100;toast("ENEMY BLOCKED");}
- else return endGame();
- }
+ for(const e of enemies){
+  e.x-=speed*1.15*f;e.y+=Math.sin(frame/180+e.phase)*1.2*f;
+  if(Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r){if(shield>0){shield=0;e.x=-100;toast("ENEMY BLOCKED");}else return endGame();}
  }
  enemies=enemies.filter(e=>e.x>-50);
-
- for(let p of powerups){
- p.x-=speed*f;
- if(Math.hypot(player.x-p.x,player.y-p.y)<player.r+p.r){
- if(p.type==="shield"){shield=6000;toast("SHIELD POWER-UP");}
- else{boost=5000;toast("SPEED BOOST");}
- p.taken=true;playTone(1100);
- }
+ for(const p of powerups){
+  p.x-=speed*f;
+  if(Math.hypot(player.x-p.x,player.y-p.y)<player.r+p.r){
+   if(p.type==="shield"){shield=6000;toast("SHIELD POWER-UP");}else{boost=5000;toast("SPEED BOOST");}
+   p.taken=true;playTone(1100);
+  }
  }
  powerups=powerups.filter(p=>p.x>-40&&!p.taken);
 }
 function draw(){
- let bg=bgs[data.selectedBg]||bgs[0];
- ctx.fillStyle=bg[1];ctx.fillRect(0,0,W,H);
- let glow=ctx.createRadialGradient(W*.7,H*.35,5,W*.7,H*.35,H*.8);
- glow.addColorStop(0,"#164e6644");glow.addColorStop(1,"transparent");
- ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-
- for(let s of stars){
- s.x-=s.v*(state==="playing"?1.5:.4);
- if(s.x<0){s.x=W;s.y=Math.random()*H;}
- ctx.globalAlpha=.3+Math.sin(frame/400+s.x)*.3;
- ctx.fillStyle="#c6f4ff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
- }
+ const bg=bgs[data.selectedBg]||bgs[0];ctx.fillStyle=bg[1];ctx.fillRect(0,0,W,H);
+ const glow=ctx.createRadialGradient(W*.7,H*.35,5,W*.7,H*.35,H*.8);glow.addColorStop(0,"#164e6644");glow.addColorStop(1,"transparent");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ for(const s of stars){s.x-=s.v*(state==="playing"?1.5:.4);if(s.x<0){s.x=W;s.y=Math.random()*H;}
+  ctx.globalAlpha=.3+Math.sin(frame/400+s.x)*.3;ctx.fillStyle="#c6f4ff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();}
  ctx.globalAlpha=1;
-
  if(["playing","over","paused"].includes(state)){
- for(let g of gates){
- ctx.shadowBlur=17;ctx.shadowColor="#00ffc0";
- let gr=ctx.createLinearGradient(g.x,0,g.x+55,0);
- gr.addColorStop(0,"#00765d");gr.addColorStop(.5,"#00ffc0");gr.addColorStop(1,"#00765d");
- ctx.fillStyle=gr;
- ctx.fillRect(g.x,0,55,g.top);ctx.fillRect(g.x,g.bottom,55,H-g.bottom);
- ctx.fillStyle="#b5ffed";
- ctx.fillRect(g.x-5,g.top-12,65,12);ctx.fillRect(g.x-5,g.bottom,65,12);
- ctx.shadowBlur=0;
- }
- for(let g of gems){
- ctx.fillStyle="#ffd447";ctx.shadowColor="#ffd447";ctx.shadowBlur=15;
- ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- }
- for(let e of enemies){
- ctx.fillStyle="#ff4168";ctx.shadowColor="#ff174c";ctx.shadowBlur=16;
- ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="white";ctx.fillRect(e.x-5,e.y-3,3,3);ctx.fillRect(e.x+3,e.y-3,3,3);
- ctx.shadowBlur=0;
- }
- for(let p of powerups){
- ctx.fillStyle=p.type==="shield"?"#00eaff":"#ffd447";
- ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;
- ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- ctx.fillStyle="#001";ctx.font="bold 13px Arial";ctx.textAlign="center";
- ctx.fillText(p.type==="shield"?"S":"B",p.x,p.y+5);
- }
- if(player){
- const color=skins[data.selectedSkin]?.[1]||"#00ff9d";
- ctx.save();ctx.translate(player.x,player.y);
- ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=20;
- ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-15,-12);ctx.lineTo(-9,0);ctx.lineTo(-15,12);ctx.closePath();ctx.fill();
- ctx.fillStyle="white";ctx.beginPath();ctx.arc(-2,0,4,0,Math.PI*2);ctx.fill();
- if(shield>0){
- ctx.strokeStyle="#00eaff";ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
- }
- ctx.restore();ctx.shadowBlur=0;
- }
+  for(const g of gates){
+   ctx.shadowBlur=17;ctx.shadowColor="#00ffc0";const gr=ctx.createLinearGradient(g.x,0,g.x+55,0);
+   gr.addColorStop(0,"#00765d");gr.addColorStop(.5,"#00ffc0");gr.addColorStop(1,"#00765d");ctx.fillStyle=gr;
+   ctx.fillRect(g.x,0,55,g.top);ctx.fillRect(g.x,g.bottom,55,H-g.bottom);ctx.fillStyle="#b5ffed";
+   ctx.fillRect(g.x-5,g.top-12,65,12);ctx.fillRect(g.x-5,g.bottom,65,12);ctx.shadowBlur=0;
+  }
+  for(const g of gems){ctx.fillStyle="#ffd447";ctx.shadowColor="#ffd447";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+  for(const e of enemies){ctx.fillStyle="#ff4168";ctx.shadowColor="#ff174c";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.fillStyle="white";ctx.fillRect(e.x-5,e.y-3,3,3);ctx.fillRect(e.x+3,e.y-3,3,3);ctx.shadowBlur=0;}
+  for(const p of powerups){ctx.fillStyle=p.type==="shield"?"#00eaff":"#ffd447";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#001";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText(p.type==="shield"?"S":"B",p.x,p.y+5);}
+  if(player){
+   const color=skins[data.selectedSkin]?.[1]||"#00ff9d";ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=20;
+   ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-15,-12);ctx.lineTo(-9,0);ctx.lineTo(-15,12);ctx.closePath();ctx.fill();
+   ctx.fillStyle="white";ctx.beginPath();ctx.arc(-2,0,4,0,Math.PI*2);ctx.fill();
+   if(shield>0){ctx.strokeStyle="#00eaff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();}
+   ctx.restore();ctx.shadowBlur=0;
+  }
  }
 }
-function loop(t){
- let dt=Math.min(t-lastTime||16,40);lastTime=t;
- update(dt);draw();requestAnimationFrame(loop);
-}
+function loop(t){const dt=Math.min(t-lastTime||16,40);lastTime=t;update(dt);draw();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 
 canvas.addEventListener("pointerdown",()=>{if(state==="playing")flap();});
 addEventListener("keydown",e=>{
- if(e.code==="Space"||e.code==="ArrowUp"){
- e.preventDefault();
- if(state==="playing")flap();
- else if(state==="menu")startGame();
- }
- if(e.code==="Escape"){
- if(state==="playing")pauseGame();
- else if(state==="paused")resumeGame();
- }
+ if(e.code==="Space"||e.code==="ArrowUp"){e.preventDefault();if(state==="playing")flap();else if(state==="menu")startGame();}
+ if(e.code==="Escape"){if(state==="playing")pauseGame();else if(state==="paused")resumeGame();}
 });
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden&&state==="playing")pauseGame();
-});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pauseGame();});
 updateStats();
 </script>
 </body>
