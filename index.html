@@ -1,378 +1,117 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#0b1228">
-  <meta name="description" content="SkyVortex - a neon sky flying arcade game.">
-  <title>SkyVortex Arcade</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; width: 100%; min-height: 100%; overflow: hidden;
-      background: #0b1228; color: #fff;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      touch-action: manipulation;
-    }
-    body { min-height: 100svh; display: grid; place-items: center; }
-    .game-shell {
-      position: relative; width: min(100vw, 430px); height: min(100svh, 760px);
-      min-height: 520px; overflow: hidden; background: #10234b;
-      box-shadow: 0 0 50px #00e5c455;
-    }
-    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    .hud {
-      position: absolute; inset: 16px 16px auto; display: flex;
-      justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 2;
-    }
-    .brand { font-size: 11px; letter-spacing: 3px; font-weight: 800; color: #b9fff4; }
-    .score-wrap { text-align: right; }
-    .score { font-size: 38px; line-height: 1; font-weight: 900; text-shadow: 0 3px 14px #00152c; }
-    .best { margin-top: 5px; font-size: 11px; color: #c7d8ef; }
-    .panel {
-      position: absolute; z-index: 3; left: 7%; right: 7%; top: 50%;
-      transform: translateY(-50%); padding: 24px 18px;
-      text-align: center; border: 1px solid #79fff455; border-radius: 22px;
-      background: #071b35ed; box-shadow: 0 16px 55px #00101f88;
-    }
-    .panel h1 { margin: 0 0 9px; font-size: 27px; }
-    .panel p { margin: 0 0 17px; color: #c5d8eb; line-height: 1.55; font-size: 14px; }
-    .main-btn, .sound-btn {
-      border: 0; color: #002b2a; font-weight: 900; cursor: pointer;
-      background: linear-gradient(135deg, #38f6d0, #00cba9);
-      box-shadow: 0 7px 22px #00e5c444;
-    }
-    .main-btn { border-radius: 999px; padding: 13px 28px; font-size: 15px; }
-    .main-btn:active, .sound-btn:active { transform: scale(.96); }
-    .hint { margin-top: 14px; color: #8ea9c4; font-size: 11px; }
-    .sound-btn {
-      pointer-events: auto; border-radius: 999px; padding: 8px 11px;
-      font-size: 12px; margin-top: 10px;
-    }
-    .hidden { display: none; }
-    .footer {
-      position: absolute; z-index: 2; bottom: 12px; left: 0; right: 0;
-      text-align: center; color: #b5d5e8aa; font-size: 10px;
-      letter-spacing: 2px; pointer-events: none;
-    }
-    @media (max-height: 600px) {
-      .game-shell { min-height: 0; height: 100svh; }
-      .panel { padding: 16px; }
-      .panel h1 { font-size: 22px; }
-    }
-  </style>
-</head>
-<body>
-  <main class="game-shell" aria-label="SkyVortex flying game">
-    <canvas id="game" aria-label="Tap to fly through the pipes"></canvas>
+Create a complete, professional, premium-quality HTML5 arcade game named SKYVORTEX 2.0 – ULTIMATE EDITION.
 
-    <div class="hud">
-      <div>
-        <div class="brand">SKYVORTEX ARCADE</div>
-        <button class="sound-btn" id="soundBtn" type="button">SOUND: ON</button>
-      </div>
-      <div class="score-wrap">
-        <div class="score" id="score">0</div>
-        <div class="best" id="best">BEST: 0</div>
-      </div>
-    </div>
+Build the entire game inside ONE single "index.html" file using HTML, CSS, and JavaScript. Do not use external libraries, paid APIs, external assets, or frameworks.
 
-    <section class="panel" id="panel">
-      <h1 id="heading">🚀 SKYVORTEX</h1>
-      <p id="message">Ready for the challenge?<br>Fly through the neon sky!</p>
-      <button class="main-btn" id="startBtn" type="button">PLAY GAME</button>
-      <div class="hint">Tap the screen to fly • Avoid the pipes</div>
-    </section>
+1. Game Design
 
-    <div class="footer">TAP TO FLY</div>
-  </main>
+- Modern futuristic neon space theme.
+- Deep black and dark navy background.
+- Glowing emerald, cyan and electric blue effects.
+- Smooth animations and premium arcade interface.
+- Responsive design for Android phones, tablets and PC.
+- Full-screen gameplay support.
 
-  <script>
-    (() => {
-      "use strict";
+2. Gameplay
 
-      const canvas = document.getElementById("game");
-      const ctx = canvas.getContext("2d");
-      const scoreEl = document.getElementById("score");
-      const bestEl = document.getElementById("best");
-      const panel = document.getElementById("panel");
-      const heading = document.getElementById("heading");
-      const message = document.getElementById("message");
-      const startBtn = document.getElementById("startBtn");
-      const soundBtn = document.getElementById("soundBtn");
+- Create an original Flappy Bird-inspired flying arcade experience.
+- Player controls a futuristic flying character.
+- Tap or click to fly upward.
+- Gravity automatically pulls the character downward.
+- Avoid obstacles and survive as long as possible.
+- Smooth collision detection.
+- Increasing difficulty as score increases.
+- Different obstacle patterns.
+- Smooth 60 FPS animation where supported.
 
-      let width = 400, height = 700, scale = 1;
-      let state = "ready";
-      let score = 0;
-      let best = Number(localStorage.getItem("skyvortexBest") || 0);
-      let bird, pipes, stars, lastTime = 0, spawnTimer = 0;
-      let soundOn = true;
-      let audioContext = null;
+3. Game Screens
 
-      bestEl.textContent = "BEST: " + best;
+Create:
 
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = 400;
-        height = 700;
-        scale = dpr;
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
-        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-        draw();
-      }
+- Professional loading screen.
+- Main menu.
+- Start Game button.
+- Gameplay screen.
+- Pause menu.
+- Game Over screen.
+- Restart button.
+- Settings menu.
+- How to Play screen.
 
-      function makeStars() {
-        stars = Array.from({ length: 65 }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 1.8 + .4,
-          a: Math.random() * .65 + .2
-        }));
-      }
+4. Scoring System
 
-      function resetGame() {
-        score = 0;
-        scoreEl.textContent = "0";
-        bird = { x: 105, y: 340, vy: 0, radius: 14, rotation: 0 };
-        pipes = [];
-        spawnTimer = 0;
-        lastTime = 0;
-      }
+- Live score counter.
+- Best score tracking.
+- Save high score using localStorage.
+- Bonus points.
+- Achievement notifications.
 
-      function startGame() {
-        resetGame();
-        state = "playing";
-        panel.classList.add("hidden");
-        flap();
-        playTone(520, .06);
-      }
+5. Audio
 
-      function flap() {
-        if (state === "ready" || state === "over") {
-          startGame();
-          return;
-        }
-        if (state !== "playing") return;
-        bird.vy = -390;
-        playTone(620, .045);
-      }
+- Background music with Web Audio API.
+- Flying sound effect.
+- Scoring sound.
+- Collision sound.
+- Game Over sound.
+- Sound ON/OFF control.
+- No copyrighted music.
 
-      function addPipe() {
-        const gap = 178;
-        const margin = 95;
-        const top = margin + Math.random() * (height - gap - margin * 2);
-        pipes.push({ x: width + 20, top, gap, passed: false });
-      }
+6. Special Features
 
-      function endGame() {
-        if (state !== "playing") return;
-        state = "over";
-        if (score > best) {
-          best = score;
-          localStorage.setItem("skyvortexBest", String(best));
-          bestEl.textContent = "BEST: " + best;
-        }
-        heading.textContent = "GAME OVER!";
-        message.innerHTML = "Your score: <b>" + score + "</b><br>Best score: <b>" + best + "</b>";
-        startBtn.textContent = "PLAY AGAIN";
-        panel.classList.remove("hidden");
-        playTone(180, .18);
-      }
+- Multiple unlockable character skins.
+- Different neon visual effects.
+- Daily challenge.
+- Achievement system.
+- Difficulty selection: Easy, Normal and Hard.
+- Pause and resume functionality.
+- Mobile vibration feedback when supported.
 
-      function playTone(frequency, duration) {
-        if (!soundOn) return;
-        try {
-          audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-          if (audioContext.state === "suspended") audioContext.resume();
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          oscillator.frequency.value = frequency;
-          oscillator.type = "sine";
-          gain.gain.setValueAtTime(.045, audioContext.currentTime);
-          gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
-          oscillator.connect(gain);
-          gain.connect(audioContext.destination);
-          oscillator.start();
-          oscillator.stop(audioContext.currentTime + duration);
-        } catch (_) {}
-      }
+7. Controls
 
-      function roundedRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, r);
-        ctx.fill();
-      }
+Android:
 
-      function drawBackground() {
-        const gradient = ctx.createLinearGradient(0, 0, 0, height);
-        gradient.addColorStop(0, "#102653");
-        gradient.addColorStop(.58, "#07577c");
-        gradient.addColorStop(1, "#08a99b");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
+- Tap screen to fly.
+- Touch-friendly buttons.
+- Prevent unwanted page scrolling during gameplay.
 
-        stars.forEach(star => {
-          ctx.globalAlpha = star.a;
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.globalAlpha = 1;
+PC:
 
-        ctx.fillStyle = "#ffffff09";
-        for (let i = 0; i < 4; i++) {
-          ctx.beginPath();
-          ctx.arc(45 + i * 105, 170 + (i % 2) * 28, 38, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+- Spacebar to fly.
+- Mouse click to fly.
+- Keyboard controls for menus.
 
-      function drawPipe(pipe) {
-        const pipeWidth = 62;
-        const bottomY = pipe.top + pipe.gap;
-        const gradient = ctx.createLinearGradient(pipe.x, 0, pipe.x + pipeWidth, 0);
-        gradient.addColorStop(0, "#00a98e");
-        gradient.addColorStop(.45, "#22f5c8");
-        gradient.addColorStop(1, "#008c82");
-        ctx.fillStyle = gradient;
-        ctx.shadowColor = "#00ffd0";
-        ctx.shadowBlur = 14;
-        roundedRect(pipe.x, -8, pipeWidth, pipe.top + 8, 12);
-        roundedRect(pipe.x, bottomY, pipeWidth, height - bottomY + 8, 12);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#65ffe0";
-        ctx.fillRect(pipe.x - 5, pipe.top - 13, pipeWidth + 10, 13);
-        ctx.fillRect(pipe.x - 5, bottomY, pipeWidth + 10, 13);
-      }
+8. Visual Quality
 
-      function drawBird() {
-        if (!bird) return;
-        ctx.save();
-        ctx.translate(bird.x, bird.y);
-        ctx.rotate(bird.rotation);
-        ctx.shadowColor = "#ffb52e";
-        ctx.shadowBlur = 18;
-        const body = ctx.createLinearGradient(-14, -12, 15, 13);
-        body.addColorStop(0, "#fff17a");
-        body.addColorStop(1, "#ff8a24");
-        ctx.fillStyle = body;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(7, -5, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#14233d";
-        ctx.beginPath();
-        ctx.arc(8, -5, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ff5d38";
-        ctx.beginPath();
-        ctx.moveTo(13, 1);
-        ctx.lineTo(23, 4);
-        ctx.lineTo(13, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
+- Beautiful neon glowing pipes and obstacles.
+- Animated stars and particles.
+- Smooth background effects.
+- Premium buttons with glowing hover and tap animations.
+- Professional typography.
+- Attractive score display.
 
-      function drawGround() {
-        ctx.fillStyle = "#073c50";
-        ctx.fillRect(0, height - 28, width, 28);
-        ctx.fillStyle = "#48f4d0";
-        ctx.fillRect(0, height - 30, width, 3);
-        ctx.strokeStyle = "#ffffff33";
-        ctx.setLineDash([8, 9]);
-        ctx.beginPath();
-        ctx.moveTo(0, height - 14);
-        ctx.lineTo(width, height - 14);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
+9. Technical Requirements
 
-      function draw() {
-        if (!ctx) return;
-        ctx.clearRect(0, 0, width, height);
-        drawBackground();
-        if (pipes) pipes.forEach(drawPipe);
-        drawGround();
-        drawBird();
-      }
+- Complete functional HTML, CSS and JavaScript.
+- Everything must be included in one index.html.
+- No missing functions.
+- No placeholder code.
+- No unfinished features.
+- No console errors.
+- Proper mobile responsiveness.
+- Optimized performance.
+- Working restart, pause and sound controls.
+- Store settings and best score locally.
+- Make sure all buttons actually work.
 
-      function update(delta) {
-        if (state !== "playing") return;
-        const dt = Math.min(delta, .035);
-        bird.vy += 1150 * dt;
-        bird.y += bird.vy * dt;
-        bird.rotation = Math.min(.75, Math.max(-.55, bird.vy / 650));
+10. Final Testing
 
-        spawnTimer += dt;
-        if (spawnTimer > 1.55) {
-          addPipe();
-          spawnTimer = 0;
-        }
+Before delivering:
 
-        const speed = 190;
-        pipes.forEach(pipe => {
-          pipe.x -= speed * dt;
-          const pipeWidth = 62;
-          const bottomY = pipe.top + pipe.gap;
-          const hitX = bird.x + bird.radius > pipe.x && bird.x - bird.radius < pipe.x + pipeWidth;
-          if (hitX && (bird.y - bird.radius < pipe.top || bird.y + bird.radius > bottomY)) {
-            endGame();
-          }
-          if (!pipe.passed && pipe.x + pipeWidth < bird.x) {
-            pipe.passed = true;
-            score++;
-            scoreEl.textContent = String(score);
-            playTone(820, .05);
-          }
-        });
-        pipes = pipes.filter(pipe => pipe.x > -90);
+- Check the complete JavaScript.
+- Check all game controls.
+- Check collision detection.
+- Check scoring.
+- Check restart and pause.
+- Check mobile compatibility.
+- Check that the game works when hosted using GitHub Pages.
 
-        if (bird.y - bird.radius < 0 || bird.y + bird.radius > height - 30) {
-          endGame();
-        }
-      }
-
-      function loop(time) {
-        if (!lastTime) lastTime = time;
-        const delta = (time - lastTime) / 1000;
-        lastTime = time;
-        update(delta);
-        draw();
-        requestAnimationFrame(loop);
-      }
-
-      canvas.addEventListener("pointerdown", event => {
-        event.preventDefault();
-        flap();
-      });
-      startBtn.addEventListener("click", startGame);
-      soundBtn.addEventListener("click", () => {
-        soundOn = !soundOn;
-        soundBtn.textContent = soundOn ? "SOUND: ON" : "SOUND: OFF";
-        if (soundOn) playTone(500, .05);
-      });
-      window.addEventListener("keydown", event => {
-        if (event.code === "Space" || event.code === "ArrowUp") {
-          event.preventDefault();
-          flap();
-        }
-      });
-      window.addEventListener("resize", resize);
-
-      makeStars();
-      resetGame();
-      resize();
-      requestAnimationFrame(loop);
-    })();
-  </script>
-</body>
-</html>
+IMPORTANT: Return the complete final index.html source code from the first line to the last line. Do not omit any code. Do not provide partial code or explanations instead of the source code.
