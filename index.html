@@ -1,117 +1,428 @@
-Create a complete, professional, premium-quality HTML5 arcade game named SKYVORTEX 2.0 – ULTIMATE EDITION.
 
-Build the entire game inside ONE single "index.html" file using HTML, CSS, and JavaScript. Do not use external libraries, paid APIs, external assets, or frameworks.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#030712">
+<title>SKYVORTEX 2.0 - ULTIMATE EDITION</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#00ff9d;--cyan:#00e5ff;--blue:#3478ff;--bg:#030712}
+body{background:var(--bg);color:white;font-family:Arial,sans-serif;overflow:hidden;touch-action:pan-x pan-y}
+#app{width:100%;height:100dvh;min-height:100vh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#092b3b 0%,#071326 45%,#02040c 100%)}
+#stars{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;background:#b7faff;border-radius:50%;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{to{opacity:.15;transform:scale(.4)}}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;padding:22px;text-align:center;z-index:2}
+.screen.active{display:flex}
+.logo{font-size:clamp(36px,9vw,65px);font-weight:1000;letter-spacing:4px;color:white;text-shadow:0 0 12px var(--cyan),0 0 30px var(--green)}
+.subtitle{color:var(--cyan);letter-spacing:5px;font-size:12px;margin:10px 0 28px}
+.panel{width:min(420px,94vw);padding:24px;border:1px solid #00e5ff66;border-radius:22px;background:#071526dd;box-shadow:0 0 35px #00e5ff20}
+button,select{width:100%;padding:15px;margin:7px 0;border-radius:12px;border:1px solid #00ff9d88;background:linear-gradient(100deg,#063b36,#06305a);color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button:active{transform:scale(.97);filter:brightness(1.5)}
+button.primary{background:linear-gradient(100deg,#00a86b,#007fba);color:#001018;border:0}
+button.secondary{background:#101f35}
+button:disabled{opacity:.4}
+.small{font-size:12px;color:#9db7ca;line-height:1.6;margin-top:12px}
+h2{color:var(--green);margin-bottom:14px;letter-spacing:2px}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#hud{position:absolute;top:15px;left:0;right:0;z-index:3;display:none;justify-content:space-between;padding:0 18px;pointer-events:none;text-shadow:0 0 12px var(--cyan);font-weight:bold}
+#hud span{font-size:18px}
+#hud button{pointer-events:auto;width:auto;padding:9px 15px;margin:0}
+#gameTip{position:absolute;top:62px;left:0;right:0;text-align:center;color:#a7dce8;font-size:12px;z-index:3;pointer-events:none}
+.stat{display:flex;justify-content:space-between;margin:12px 0;color:#c6e6ef}
+#toast{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);z-index:8;background:#063b36;border:1px solid var(--green);padding:12px 20px;border-radius:12px;display:none;white-space:nowrap}
+.skinrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+.skin{width:85px;height:75px;border:1px solid #287c8b;border-radius:12px;padding:10px;background:#0b1c30;cursor:pointer}
+.skin.selected{border:2px solid var(--green);box-shadow:0 0 15px #00ff9d55}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stars"></div>
+<canvas id="gameCanvas"></canvas>
 
-1. Game Design
+<div id="hud">
+<span>SCORE: <b id="score">0</b></span>
+<button onclick="pauseGame()">Ⅱ PAUSE</button>
+<span>BEST: <b id="bestHud">0</b></span>
+</div>
+<div id="gameTip">TAP / CLICK / SPACE TO FLY</div>
 
-- Modern futuristic neon space theme.
-- Deep black and dark navy background.
-- Glowing emerald, cyan and electric blue effects.
-- Smooth animations and premium arcade interface.
-- Responsive design for Android phones, tablets and PC.
-- Full-screen gameplay support.
+<section class="screen active" id="loading">
+<div class="logo">SKYVORTEX</div>
+<div class="subtitle">ULTIMATE EDITION</div>
+<p>INITIALIZING SYSTEM...</p>
+</section>
 
-2. Gameplay
+<section class="screen" id="menu">
+<div class="logo">SKYVORTEX</div>
+<div class="subtitle">2.0 • ULTIMATE EDITION</div>
+<div class="panel">
+<h2>SPACE FLIGHT</h2>
+<div class="stat"><span>BEST SCORE</span><b id="bestMenu">0</b></div>
+<button class="primary" onclick="startGame()">▶ START GAME</button>
+<button onclick="showScreen('skins')">✦ SPACECRAFT SKINS</button>
+<button onclick="showScreen('daily')">☀ DAILY CHALLENGE</button>
+<button onclick="showScreen('achievements')">🏆 ACHIEVEMENTS</button>
+<button class="secondary" onclick="showScreen('settings')">⚙ SETTINGS</button>
+<button class="secondary" onclick="showScreen('help')">HOW TO PLAY</button>
+</div>
+<div class="small">FLY • DODGE • SURVIVE • CONQUER</div>
+</section>
 
-- Create an original Flappy Bird-inspired flying arcade experience.
-- Player controls a futuristic flying character.
-- Tap or click to fly upward.
-- Gravity automatically pulls the character downward.
-- Avoid obstacles and survive as long as possible.
-- Smooth collision detection.
-- Increasing difficulty as score increases.
-- Different obstacle patterns.
-- Smooth 60 FPS animation where supported.
+<section class="screen" id="pause">
+<div class="panel">
+<h2>GAME PAUSED</h2>
+<p class="small">Your flight is on hold.</p>
+<button class="primary" onclick="resumeGame()">▶ RESUME</button>
+<button onclick="startGame()">↻ RESTART</button>
+<button class="secondary" onclick="goMenu()">MAIN MENU</button>
+</div>
+</section>
 
-3. Game Screens
+<section class="screen" id="over">
+<div class="panel">
+<h2>MISSION FAILED</h2>
+<div class="stat"><span>YOUR SCORE</span><b id="finalScore">0</b></div>
+<div class="stat"><span>BEST SCORE</span><b id="finalBest">0</b></div>
+<p id="achievementNotice" class="small"></p>
+<button class="primary" onclick="startGame()">↻ PLAY AGAIN</button>
+<button class="secondary" onclick="goMenu()">MAIN MENU</button>
+</div>
+</section>
 
-Create:
+<section class="screen" id="settings">
+<div class="panel">
+<h2>SETTINGS</h2>
+<label>DIFFICULTY</label>
+<select id="difficulty" onchange="saveSettings()">
+<option value="easy">EASY</option>
+<option value="normal" selected>NORMAL</option>
+<option value="hard">HARD</option>
+</select>
+<button id="soundBtn" onclick="toggleSound()">SOUND: ON</button>
+<button id="musicBtn" onclick="toggleMusic()">MUSIC: ON</button>
+<button id="vibrationBtn" onclick="toggleVibration()">VIBRATION: ON</button>
+<button class="secondary" onclick="showScreen('menu')">BACK</button>
+</div>
+</section>
 
-- Professional loading screen.
-- Main menu.
-- Start Game button.
-- Gameplay screen.
-- Pause menu.
-- Game Over screen.
-- Restart button.
-- Settings menu.
-- How to Play screen.
+<section class="screen" id="help">
+<div class="panel">
+<h2>HOW TO PLAY</h2>
+<p class="small">
+TAP, CLICK OR PRESS SPACE to fly upward.<br><br>
+Avoid the energy gates and survive as long as possible.<br><br>
+Pass through gates to earn points.<br><br>
+Collect bonus stars for extra rewards.<br><br>
+Your best score is saved automatically.
+</p>
+<button class="primary" onclick="showScreen('menu')">GOT IT</button>
+</div>
+</section>
 
-4. Scoring System
+<section class="screen" id="skins">
+<div class="panel">
+<h2>SPACECRAFT SKINS</h2>
+<p class="small">Unlock new ships by reaching score milestones.</p>
+<div class="skinrow" id="skinList"></div>
+<p id="skinInfo" class="small"></p>
+<button class="primary" onclick="showScreen('menu')">BACK</button>
+</div>
+</section>
 
-- Live score counter.
-- Best score tracking.
-- Save high score using localStorage.
-- Bonus points.
-- Achievement notifications.
+<section class="screen" id="daily">
+<div class="panel">
+<h2>DAILY CHALLENGE</h2>
+<p class="small">Today's mission: Score 20 points in one run.</p>
+<div class="stat"><span>REWARD</span><b>+1 BONUS STAR</b></div>
+<div class="stat"><span>STATUS</span><b id="dailyStatus">NOT COMPLETED</b></div>
+<button class="primary" onclick="startGame(true)">START CHALLENGE</button>
+<button class="secondary" onclick="showScreen('menu')">BACK</button>
+</div>
+</section>
 
-5. Audio
+<section class="screen" id="achievements">
+<div class="panel">
+<h2>ACHIEVEMENTS</h2>
+<div class="stat"><span>FIRST FLIGHT</span><b id="ach1">LOCKED</b></div>
+<div class="stat"><span>SCORE 10</span><b id="ach10">LOCKED</b></div>
+<div class="stat"><span>SCORE 25</span><b id="ach25">LOCKED</b></div>
+<div class="stat"><span>SCORE 50</span><b id="ach50">LOCKED</b></div>
+<div class="stat"><span>DAILY HERO</span><b id="achDaily">LOCKED</b></div>
+<button class="primary" onclick="showScreen('menu')">BACK</button>
+</div>
+</section>
+<div id="toast"></div>
+</div>
 
-- Background music with Web Audio API.
-- Flying sound effect.
-- Scoring sound.
-- Collision sound.
-- Game Over sound.
-- Sound ON/OFF control.
-- No copyrighted music.
-
-6. Special Features
-
-- Multiple unlockable character skins.
-- Different neon visual effects.
-- Daily challenge.
-- Achievement system.
-- Difficulty selection: Easy, Normal and Hard.
-- Pause and resume functionality.
-- Mobile vibration feedback when supported.
-
-7. Controls
-
-Android:
-
-- Tap screen to fly.
-- Touch-friendly buttons.
-- Prevent unwanted page scrolling during gameplay.
-
-PC:
-
-- Spacebar to fly.
-- Mouse click to fly.
-- Keyboard controls for menus.
-
-8. Visual Quality
-
-- Beautiful neon glowing pipes and obstacles.
-- Animated stars and particles.
-- Smooth background effects.
-- Premium buttons with glowing hover and tap animations.
-- Professional typography.
-- Attractive score display.
-
-9. Technical Requirements
-
-- Complete functional HTML, CSS and JavaScript.
-- Everything must be included in one index.html.
-- No missing functions.
-- No placeholder code.
-- No unfinished features.
-- No console errors.
-- Proper mobile responsiveness.
-- Optimized performance.
-- Working restart, pause and sound controls.
-- Store settings and best score locally.
-- Make sure all buttons actually work.
-
-10. Final Testing
-
-Before delivering:
-
-- Check the complete JavaScript.
-- Check all game controls.
-- Check collision detection.
-- Check scoring.
-- Check restart and pause.
-- Check mobile compatibility.
-- Check that the game works when hosted using GitHub Pages.
-
-IMPORTANT: Return the complete final index.html source code from the first line to the last line. Do not omit any code. Do not provide partial code or explanations instead of the source code.
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
+let W=innerWidth,H=innerHeight,DPR=1;
+let state="menu",player,gates=[],stars=[],particles=[];
+let score=0,frame=0,lastTime=0,spawnTimer=0;
+let challenge=false,gameOverHandled=false;
+let soundOn=true,musicOn=true,vibrationOn=true;
+let audio=null,musicTimer=null;
+let best=Number(localStorage.getItem("sv_best")||0);
+let selectedSkin=Number(localStorage.getItem("sv_skin")||0);
+let difficulty=localStorage.getItem("sv_difficulty")||"normal";
+let dailyDone=localStorage.getItem("sv_daily")===new Date().toDateString();
+let unlocked=JSON.parse(localStorage.getItem("sv_skins")||"[0]");
+const skins=[
+{name:"NEON GREEN",color:"#00ff9d",unlock:0},
+{name:"CYAN BLAZE",color:"#00e5ff",unlock:10},
+{name:"ELECTRIC BLUE",color:"#4788ff",unlock:25},
+{name:"SOLAR GOLD",color:"#ffd34e",unlock:50},
+{name:"MAGENTA NOVA",color:"#ff49d6",unlock:100}
+];
+function resize(){
+ W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+ canvas.width=W*DPR;canvas.height=H*DPR;
+ canvas.style.width=W+"px";canvas.style.height=H+"px";
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener("resize",resize);resize();
+function makeStars(){
+ $("stars").innerHTML="";
+ for(let i=0;i<85;i++){
+ let s=document.createElement("i");s.className="star";
+ s.style.left=Math.random()*100+"%";
+ s.style.top=Math.random()*100+"%";
+ s.style.animationDelay=Math.random()*3+"s";
+ $("stars").appendChild(s);
+ }
+}
+makeStars();
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ $("hud").style.display="none";
+ $("gameTip").style.display="none";
+ state=id;
+ if(id==="menu")updateMenu();
+ if(id==="skins")renderSkins();
+ if(id==="achievements")updateAchievements();
+ if(id==="daily")$("dailyStatus").textContent=dailyDone?"COMPLETED":"NOT COMPLETED";
+}
+function updateMenu(){
+ $("bestMenu").textContent=best;
+ $("bestHud").textContent=best;
+}
+function toast(msg){
+ $("toast").textContent=msg;$("toast").style.display="block";
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").style.display="none",1800);
+}
+function initAudio(){
+ if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();}
+ if(audio.state==="suspended")audio.resume();
+}
+function tone(freq,duration=.1,type="sine",volume=.04){
+ if(!soundOn)return;
+ initAudio();
+ let o=audio.createOscillator(),g=audio.createGain();
+ o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(volume,audio.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+ o.connect(g);g.connect(audio.destination);
+ o.start();o.stop(audio.currentTime+duration);
+}
+function startMusic(){
+ stopMusic();
+ if(!musicOn)return;
+ initAudio();
+ let notes=[110,165,220,165,130,196,247,196],i=0;
+ musicTimer=setInterval(()=>{
+ if(state!=="playing"||!musicOn)return;
+ tone(notes[i++%notes.length],.32,"triangle",.012);
+ },360);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent="SOUND: "+(soundOn?"ON":"OFF");}
+function toggleMusic(){musicOn=!musicOn;$("musicBtn").textContent="MUSIC: "+(musicOn?"ON":"OFF");if(musicOn&&state==="playing")startMusic();else stopMusic();}
+function toggleVibration(){vibrationOn=!vibrationOn;$("vibrationBtn").textContent="VIBRATION: "+(vibrationOn?"ON":"OFF");}
+function vibrate(){if(vibrationOn&&navigator.vibrate)navigator.vibrate(70);}
+function saveSettings(){
+ difficulty=$("difficulty").value;
+ localStorage.setItem("sv_difficulty",difficulty);
+}
+$("difficulty").value=difficulty;
+function startGame(isDaily=false){
+ initAudio();challenge=isDaily;
+ score=0;frame=0;spawnTimer=0;gates=[];stars=[];particles=[];
+ player={x:W*.27,y:H*.45,vy:0,r:13};
+ gameOverHandled=false;lastTime=performance.now();
+ $("score").textContent="0";$("bestHud").textContent=best;
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $("hud").style.display="flex";$("gameTip").style.display="block";
+ state="playing";startMusic();
+ requestAnimationFrame(loop);
+}
+function pauseGame(){
+ if(state!=="playing")return;
+ state="pause";stopMusic();showScreen("pause");
+}
+function resumeGame(){
+ if(state!=="pause")return;
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $("hud").style.display="flex";$("gameTip").style.display="block";
+ state="playing";lastTime=performance.now();startMusic();
+ requestAnimationFrame(loop);
+}
+function goMenu(){stopMusic();showScreen("menu");}
+function flyInput(e){
+ if(e){if(e.cancelable)e.preventDefault();}
+ if(state==="playing"){
+ player.vy=-H*.48/60;
+ tone(420,.07,"sine",.025);
+ }else if(state==="menu")startGame();
+}
+canvas.addEventListener("pointerdown",flyInput);
+addEventListener("keydown",e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code)){
+ e.preventDefault();
+ if(state==="playing")flyInput(e);
+ else if(state==="menu")startGame();
+ }
+ if(e.code==="Escape"||e.code==="KeyP"){
+ if(state==="playing")pauseGame();
+ else if(state==="pause")resumeGame();
+ }
+});
+function spawnGate(){
+ let gap=H*(difficulty==="easy"?.29:difficulty==="hard"?.21:.25);
+ let margin=90;
+ let top=margin+Math.random()*(H-gap-margin*2);
+ let speed=difficulty==="easy"?2.6:difficulty==="hard"?4.1:3.3;
+ gates.push({x:W+30,top,bottom:top+gap,width:65,speed,passed:false});
+ if(Math.random()<.35)stars.push({x:W+110,y:top+gap/2,r:9,got:false});
+}
+function addParticles(x,y,color){
+ for(let i=0;i<9;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:30,color});
+}
+function update(dt){
+ frame++;
+ let scale=dt/16.67;
+ let gravity= difficulty==="hard"?.48:.40;
+ player.vy+=gravity*scale;
+ player.y+=player.vy*scale;
+ if(frame%Math.max(45,Math.floor(90-(score*1.1)))===0)spawnGate();
+ gates.forEach(g=>{
+ g.x-=g.speed*scale;
+ if(!g.passed&&g.x+g.width<player.x){
+ g.passed=true;score++;
+ $("score").textContent=score;
+ tone(700,.09,"sine",.04);
+ addParticles(player.x,player.y,skins[selectedSkin].color);
+ checkUnlocks();
+ if(challenge&&score>=20&&!dailyDone){
+ dailyDone=true;localStorage.setItem("sv_daily",new Date().toDateString());
+ toast("DAILY CHALLENGE COMPLETED!");
+ }
+ }
+ if(player.x+player.r>g.x&&player.x-player.r<g.x+g.width&&
+ (player.y-player.r<g.top||player.y+player.r>g.bottom))endGame();
+ });
+ gates=gates.filter(g=>g.x+g.width> -20);
+ stars.forEach(s=>{
+ s.x-=3.2*scale;
+ if(!s.got&&Math.hypot(s.x-player.x,s.y-player.y)<s.r+player.r){
+ s.got=true;score+=2;$("score").textContent=score;
+ tone(1000,.16,"sine",.05);toast("+2 BONUS POINTS!");
+ }
+ });
+ stars=stars.filter(s=>s.x>-20&&!s.got);
+ if(player.y-player.r<0||player.y+player.r>H)endGame();
+ particles.forEach(p=>{p.x+=p.vx*scale;p.y+=p.vy*scale;p.life-=scale;});
+ particles=particles.filter(p=>p.life>0);
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let bg=ctx.createLinearGradient(0,0,W,H);
+ bg.addColorStop(0,"#030817");bg.addColorStop(1,"#09283c");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.save();
+ ctx.strokeStyle="#00e5ff12";ctx.lineWidth=1;
+ for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+ for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ ctx.restore();
+ gates.forEach(g=>{
+ ctx.save();ctx.shadowBlur=22;ctx.shadowColor="#00ff9d";
+ let grad=ctx.createLinearGradient(g.x,0,g.x+g.width,0);
+ grad.addColorStop(0,"#006d5a");grad.addColorStop(.5,"#00ff9d");grad.addColorStop(1,"#007caa");
+ ctx.fillStyle=grad;
+ ctx.fillRect(g.x,0,g.width,g.top);
+ ctx.fillRect(g.x,g.bottom,g.width,H-g.bottom);
+ ctx.fillStyle="#baffed";ctx.fillRect(g.x-5,g.top-8,g.width+10,8);
+ ctx.fillRect(g.x-5,g.bottom,g.width+10,8);
+ ctx.restore();
+ });
+ stars.forEach(s=>{
+ ctx.save();ctx.shadowBlur=18;ctx.shadowColor="#ffe66d";ctx.fillStyle="#ffe66d";
+ ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.restore();
+ });
+ particles.forEach(p=>{
+ ctx.globalAlpha=Math.max(0,p.life/30);ctx.fillStyle=p.color;
+ ctx.fillRect(p.x,p.y,4,4);ctx.globalAlpha=1;
+ });
+ if(player&&state==="playing"){
+ ctx.save();ctx.translate(player.x,player.y);
+ ctx.rotate(Math.max(-.5,Math.min(.7,player.vy*.04)));
+ ctx.shadowBlur=25;ctx.shadowColor=skins[selectedSkin].color;
+ ctx.fillStyle=skins[selectedSkin].color;
+ ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-12,-11);ctx.lineTo(-8,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(3,-2,3,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ }
+}
+function loop(now){
+ if(state!=="playing")return;
+ let dt=Math.min(now-lastTime,35);lastTime=now;
+ update(dt);draw();
+ if(state==="playing")requestAnimationFrame(loop);
+}
+function endGame(){
+ if(gameOverHandled)return;
+ gameOverHandled=true;state="over";stopMusic();tone(120,.35,"sawtooth",.07);vibrate();
+ if(score>best){best=score;localStorage.setItem("sv_best",best);}
+ $("finalScore").textContent=score;
+ $("finalBest").textContent=best;
+ $("achievementNotice").textContent=score>=50?"LEGENDARY PILOT!":score>=25?"ELITE PILOT!":score>=10?"GREAT FLIGHT!":"KEEP PRACTICING!";
+ $("hud").style.display="none";$("gameTip").style.display="none";
+ showScreen("over");
+}
+function checkUnlocks(){
+ skins.forEach((s,i)=>{
+ if(score>=s.unlock&&!unlocked.includes(i)){
+ unlocked.push(i);localStorage.setItem("sv_skins",JSON.stringify(unlocked));
+ toast(s.name+" UNLOCKED!");
+ }
+ });
+}
+function renderSkins(){
+ $("skinList").innerHTML="";
+ skins.forEach((s,i)=>{
+ let el=document.createElement("div");el.className="skin"+(selectedSkin===i?" selected":"");
+ el.innerHTML='<div style="font-size:25px;color:'+s.color+'">◆</div><small>'+s.name+'</small>';
+ el.onclick=()=>{
+ if(!unlocked.includes(i)){toast("UNLOCK AT SCORE "+s.unlock);return;}
+ selectedSkin=i;localStorage.setItem("sv_skin",i);renderSkins();
+ };
+ $("skinList").appendChild(el);
+ });
+ $("skinInfo").textContent="SELECTED: "+skins[selectedSkin].name;
+}
+function updateAchievements(){
+ let checks=[true,best>=10,best>=25,best>=50,dailyDone];
+ ["ach1","ach10","ach25","ach50","achDaily"].forEach((id,i)=>$(id).textContent=checks[i]?"UNLOCKED":"LOCKED");
+}
+updateMenu();
+showScreen("loading");
+setTimeout(()=>showScreen("menu"),1100);
+</script>
+</body>
+</html>
