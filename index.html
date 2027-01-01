@@ -390,5 +390,10 @@ addEventListener("keydown",e=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pauseGame();});
 updateStats();
 </script>
+   <script>
+window.onerror = function(message, source, line) {
+  alert("GAME ERROR: " + message + " | LINE: " + line);
+};
+   </script>
 </body>
 </html>
