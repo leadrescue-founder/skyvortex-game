@@ -230,7 +230,7 @@ function openPage(page){
  }
  if(page==="missions"){
   title.textContent="PILOT MISSIONS";
-  const missions=[["SCORE RUN","Reach 10 points",score>=10||data.best>=10],["GEM HUNTER","Collect 10 gems",data.gems>=10],["SPACE VETERAN","Play 5 games",data.totalGames>=5],["GALAXY LEGEND","Reach 50 points",data.best>=50]];
+  const missions=[["SCORE RUN","Reach 10 points",data.best>=10],["GEM HUNTER","Collect 10 gems",data.gems>=10],["SPACE VETERAN","Play 5 games",data.totalGames>=5],["GALAXY LEGEND","Reach 50 points",data.best>=50]];
   missions.forEach(m=>add(`<div class="item"><h3>${m[0]}</h3><p>${m[1]}</p><p>${m[2]?"✓ COMPLETED":"IN PROGRESS"}</p></div>`));
  }
  if(page==="settings"){
