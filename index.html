@@ -60,7 +60,6 @@ input{max-width:100%;color:white}
 <h1>PAUSED</h1><button onclick="resumeGame()">RESUME</button><button onclick="showMenu()">MAIN MENU</button>
 </div></div>
 <div id="toast"></div>
-
 <script>
 "use strict";
 
@@ -134,7 +133,7 @@ const defaults={
  unlockedSkins:[0],unlockedBgs:[0],sound:true,dailyDate:"",dailyStreak:0,
  wheelDate:"",achievements:[],scores:[]
 };
-let data;
+   let data;
 try{
  const old=JSON.parse(localStorage.getItem("sv22_save")||"{}");
  data={...defaults,...old};
@@ -195,7 +194,7 @@ function openPage(page){
    add(`<div class="item" style="background:${b[1]}"><h3>${b[0]}</h3><p>UNLOCK SCORE: ${b[2]}</p><p>${ok?"UNLOCKED":"LOCKED"}</p><button ${ok?"":"disabled"} onclick="selectBg(${i})">${data.selectedBg===i?"SELECTED":"SELECT"}</button></div>`);
   });
  }
- if(page==="rewards"){
+   if(page==="rewards"){
   title.textContent="DAILY REWARDS";const today=new Date().toDateString(),claimed=data.dailyDate===today;
   const reward=50+Math.min(data.dailyStreak,6)*25;
   add(`<div class="item"><h3>DAILY LOGIN BONUS</h3><p>STREAK: ${data.dailyStreak} DAYS</p><p>REWARD: ${reward} GEMS</p><button ${claimed?"disabled":""} onclick="claimReward()">${claimed?"ALREADY CLAIMED":"CLAIM REWARD"}</button></div>`);
@@ -271,7 +270,7 @@ function exportSave(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="skyvortex-2.3-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function importSave(){
+   function importSave(){
  const file=document.getElementById("saveFile").files[0];if(!file)return toast("SELECT A SAVE FILE");
  const reader=new FileReader();
  reader.onload=()=>{
@@ -318,7 +317,7 @@ function endGame(){
  document.getElementById("record").textContent=score>old?"NEW BEST SCORE!":"BEST SCORE: "+data.best;
  show("over");playTone(140);
 }
-function addGate(){
+   function addGate(){
  const gap=Math.max(150,H*.29-score*.3),top=90+Math.random()*Math.max(10,H-gap-180);
  gates.push({x:W+50,top,bottom:top+gap,passed:false});
  if(Math.random()<.85)gems.push({x:W+50+W*.45,y:top+gap/2,r:9});
@@ -367,7 +366,7 @@ function draw(){
    ctx.fillRect(g.x,0,55,g.top);ctx.fillRect(g.x,g.bottom,55,H-g.bottom);ctx.fillStyle="#b5ffed";
    ctx.fillRect(g.x-5,g.top-12,65,12);ctx.fillRect(g.x-5,g.bottom,65,12);ctx.shadowBlur=0;
   }
-  for(const g of gems){ctx.fillStyle="#ffd447";ctx.shadowColor="#ffd447";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+    for(const g of gems){ctx.fillStyle="#ffd447";ctx.shadowColor="#ffd447";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
   for(const e of enemies){ctx.fillStyle="#ff4168";ctx.shadowColor="#ff174c";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.fillStyle="white";ctx.fillRect(e.x-5,e.y-3,3,3);ctx.fillRect(e.x+3,e.y-3,3,3);ctx.shadowBlur=0;}
   for(const p of powerups){ctx.fillStyle=p.type==="shield"?"#00eaff":"#ffd447";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#001";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText(p.type==="shield"?"S":"B",p.x,p.y+5);}
   if(player){
@@ -390,10 +389,10 @@ addEventListener("keydown",e=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="playing")pauseGame();});
 updateStats();
 </script>
-   <script>
+<script>
 window.onerror = function(message, source, line) {
   alert("GAME ERROR: " + message + " | LINE: " + line);
 };
-   </script>
+</script>
 </body>
 </html>
